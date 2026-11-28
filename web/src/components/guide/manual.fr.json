@@ -1355,8 +1355,13 @@
             "title": "Conserver l’existant",
             "paragraphs": [
               "La section Documents existants et historique conserve les dossiers, documents, anciennes versions et liens de tâches. La reprise d’un livrable copie ses versions courantes sans supprimer les originaux. Une collision différente bloque la reprise ; les livrables confidentiels nécessitent un traitement distinct. Les anciennes options restent disponibles pendant cette transition."
-            ]
+            ],
+            "warning": "La reprise conserve les originaux. Un fichier différent bloque l’opération ; commit et push ne sont jamais automatiques."
           }
+        ],
+        "related": [
+          "deliverable-versions",
+          "git-local"
         ]
       },
       {

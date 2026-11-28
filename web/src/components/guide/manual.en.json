@@ -1355,8 +1355,13 @@
             "title": "Retain existing content",
             "paragraphs": [
               "Existing documents and history retains folders, documents, previous versions and task links. Import copies current deliverable versions without deleting originals. Different existing content blocks import; restricted deliverables need separate handling. Previous options remain available during the transition."
-            ]
+            ],
+            "warning": "Import retains originals. Different existing content blocks the operation; commit and push are never automatic."
           }
+        ],
+        "related": [
+          "deliverable-versions",
+          "git-local"
         ]
       },
       {
