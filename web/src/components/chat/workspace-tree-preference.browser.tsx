@@ -46,12 +46,25 @@ vi.mock('@/lib/platform-session', () => ({
     return Promise.resolve({ ...body, projectId });
   },
 }));
+vi.mock('@/lib/document-library-api', () => ({
+  readLibraryFile: vi.fn(),
+  writeLibrary: vi.fn(),
+  readLibrary: () =>
+    Promise.resolve({
+      revision: null,
+      directory: 'documents-projet',
+      copies: [],
+      entries: [],
+      writable: false,
+    }),
+}));
 vi.mock('@/generated/api', () => ({
   workspaceGitCommitDelivery1: vi.fn(),
   filesAddRoot: () => Promise.resolve({}),
 }));
 vi.mock('@/hooks/use-deliverable-directory-aliases', () => ({
   useDeliverableDirectoryAliases: () => ({}),
+  useDeliverableBoards: () => [],
 }));
 vi.mock('@/components/files/file-tree', () => ({
   FileTree: () => <div>Fichiers du projet</div>,
@@ -139,16 +152,16 @@ for (const width of [1280, 390])
   test(`remembers an explicit tab between agents and after reload at ${width}px`, async () => {
     await page.viewport(width, 844);
     const view = render(fixture('a', 'p', width));
-    await selected('Dossiers');
-    fireEvent.click(tab('Livrables'));
+    await selected('Documents');
+    fireEvent.click(tab('Documents'));
     await waitFor(() => expect(api.saved.get('alice:p')).toBe('deliverables'));
-    await selected('Livrables');
+    await selected('Documents');
     view.rerender(fixture('b', 'p', width));
-    await selected('Livrables');
+    await selected('Documents');
     view.unmount();
     client.clear();
     render(fixture('c', 'p', width));
-    await selected('Livrables');
+    await selected('Documents');
     expect(api.writes).toHaveLength(1);
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
       window.innerWidth,
@@ -163,15 +176,15 @@ test('keeps profiles and projects separate, including returning to the same agen
   api.saved.set('alice:p', 'deliverables');
   api.saved.set('alice:q', 'sources');
   const view = render(fixture());
-  await selected('Livrables');
+  await selected('Documents');
   view.rerender(fixture('b', 'q'));
   await selected('Sources');
   api.person = 'bob';
   view.rerender(fixture('b', 'q'));
-  await selected('Dossiers');
+  await selected('Documents');
   api.person = 'alice';
   view.rerender(fixture('a', 'p'));
-  await selected('Livrables');
+  await selected('Documents');
   expect(api.writes).toHaveLength(0);
 });
 
@@ -179,7 +192,7 @@ test('a contextual reveal does not replace the shared preference', async () => {
   await page.viewport(1280, 844);
   api.saved.set('alice:p', 'deliverables');
   const view = render(fixture());
-  await selected('Livrables');
+  await selected('Documents');
   fireEvent(
     window,
     new CustomEvent('mergeron:explorer-work', {
@@ -189,7 +202,7 @@ test('a contextual reveal does not replace the shared preference', async () => {
   await selected('Tâches');
   expect(api.writes).toHaveLength(0);
   view.rerender(fixture('b'));
-  await selected('Livrables');
+  await selected('Documents');
   expect(api.saved.get('alice:p')).toBe('deliverables');
 });
 
@@ -197,7 +210,7 @@ test('an unavailable task tab falls back without erasing the saved choice', asyn
   await page.viewport(1280, 844);
   api.saved.set('alice:p', 'tasks');
   const view = render(fixture('a', 'p', 1280, false));
-  await selected('Dossiers');
+  await selected('Documents');
   expect(screen.queryByRole('tab', { name: 'Tâches' })).toBeNull();
   expect(api.saved.get('alice:p')).toBe('tasks');
   expect(api.writes).toHaveLength(0);
@@ -209,10 +222,10 @@ test('failed persistence leaves navigation usable with an explicit notice', asyn
   await page.viewport(1280, 844);
   api.fail = true;
   render(fixture());
-  await selected('Dossiers');
-  fireEvent.click(tab('Livrables'));
+  await selected('Documents');
+  fireEvent.click(tab('Documents'));
   await screen.findByText(/Impossible de mémoriser l’onglet du projet/);
-  await selected('Livrables');
+  await selected('Documents');
   expect(api.saved.has('alice:p')).toBe(false);
   fireEvent.click(tab('Sources'));
   await selected('Sources');
@@ -229,11 +242,11 @@ test('keeps already mounted agents on the same saved project preference', async 
   const a = within(screen.getByRole('region', { name: 'Agent A' }));
   const b = within(screen.getByRole('region', { name: 'Agent B' }));
   await waitFor(() =>
-    expect(a.getByRole('tab', { name: 'Livrables' })).toBeEnabled(),
+    expect(a.getByRole('tab', { name: 'Documents' })).toBeEnabled(),
   );
-  fireEvent.click(a.getByRole('tab', { name: 'Livrables' }));
+  fireEvent.click(a.getByRole('tab', { name: 'Documents' }));
   await waitFor(() =>
-    expect(b.getByRole('tab', { name: 'Livrables' })).toHaveAttribute(
+    expect(b.getByRole('tab', { name: 'Documents' })).toHaveAttribute(
       'aria-selected',
       'true',
     ),

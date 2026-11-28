@@ -64,6 +64,12 @@ async function bootstrap() {
     .addHook('onRoute', (route) => {
       if (route.url.startsWith('/api/codex/catalog')) {
         route.bodyLimit = 18 * 1024 * 1024;
+      } else if (
+        route.method === 'POST' &&
+        route.url === '/api/projects/:projectId/documents'
+      ) {
+        // 20 MiB document plus base64 and bounded metadata. Other routes keep their limits.
+        route.bodyLimit = 28 * 1024 * 1024;
       } else if (route.url === '/api/codex/config/raw') {
         route.bodyLimit = 2 * 1024 * 1024;
       }

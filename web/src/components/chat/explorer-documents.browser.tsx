@@ -1,0 +1,178 @@
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
+import { page } from 'vitest/browser';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ExplorerDocuments } from './explorer-documents';
+import type { ProjectSummary } from '@/lib/projects-api';
+import type { LibraryState } from '@/lib/document-library-api';
+import i18n, { i18nReady } from '@/i18n';
+import '@/index.css';
+const api = vi.hoisted(() => ({
+  writes: vi.fn(),
+  state: null as LibraryState | null,
+}));
+vi.mock('@/lib/platform-session', () => ({
+  usePlatformSession: () => ({
+    data: { personId: 'person' },
+    isAdministrator: true,
+  }),
+}));
+vi.mock('@/hooks/use-agent-document-view', () => ({
+  useAgentDocumentView: () => ({ mode: 'plain', setMode: vi.fn() }),
+}));
+vi.mock('@/hooks/use-deliverable-directory-aliases', () => ({
+  useDeliverableBoards: () => [],
+}));
+vi.mock('@/lib/document-library-api', () => ({
+  readLibrary: () => Promise.resolve(api.state),
+  writeLibrary: (...args: unknown[]) => {
+    api.writes(...args);
+    return Promise.resolve(api.state);
+  },
+  readLibraryFile: () =>
+    Promise.resolve({
+      name: 'notes.md',
+      content: btoa('original'),
+      sha256: 'a'.repeat(64),
+    }),
+}));
+const project = {
+  id: 'project',
+  name: 'Projet',
+  resources: [],
+} as unknown as ProjectSummary;
+let client: QueryClient;
+beforeEach(async () => {
+  await i18nReady;
+  await i18n.changeLanguage('fr');
+  api.writes.mockReset();
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  api.state = {
+    revision: 'a'.repeat(64),
+    directory: 'documents-projet',
+    copyId: null,
+    writable: true,
+    copies: [
+      { id: 'mine', name: 'Copie Git de cet agent · main', writable: true },
+    ],
+    entries: [
+      {
+        id: 'folder',
+        title: 'Pièces de référence et documents complémentaires du projet',
+        kind: 'folder',
+        goal: '',
+        labels: ['Références'],
+        files: [
+          {
+            name: 'Photographie et attestation avec un nom très long.pdf',
+            labels: ['Références'],
+            sha256: 'b'.repeat(64),
+            size: 20,
+            path: '/fixture/photo.pdf',
+          },
+        ],
+        hash: 'b'.repeat(64),
+        validation: 'not_required',
+        nestedDirectories: [],
+      },
+      {
+        id: 'deliverable',
+        title: 'Étude et validation',
+        kind: 'deliverable',
+        goal: 'Vérifier les pièces avant publication.',
+        labels: [],
+        files: [
+          {
+            name: 'notes.md',
+            labels: [],
+            sha256: 'a'.repeat(64),
+            size: 8,
+            path: '/fixture/notes.md',
+          },
+        ],
+        hash: 'c'.repeat(64),
+        validation: 'outdated',
+        nestedDirectories: [],
+      },
+    ],
+  };
+});
+afterEach(() => {
+  cleanup();
+  client.clear();
+});
+function fixture(width: number) {
+  return render(
+    <QueryClientProvider client={client}>
+      <div
+        className="dark flex h-[780px] bg-background text-foreground"
+        style={{ width }}
+      >
+        <ExplorerDocuments
+          project={project}
+          agentThreadId="agent"
+          legacyFolders={<div>Dossiers conservés</div>}
+          legacyDeliverables={<div>Historique conservé</div>}
+          onFile={vi.fn()}
+        />
+      </div>
+    </QueryClientProvider>,
+  );
+}
+for (const width of [1280, 390, 320])
+  test(`renders folders and deliverables without overflow at ${width}px`, async () => {
+    await page.viewport(width, 850);
+    fixture(Math.min(width, 420));
+    await screen.findByText('Étude et validation');
+    fireEvent.click(
+      screen.getByRole('button', { name: /^Pièces de référence et documents/ }),
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: /Étude et validation 1 document/ }),
+    );
+    expect(
+      screen.getByText('Vérifier les pièces avant publication.'),
+    ).toBeVisible();
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
+      window.innerWidth,
+    );
+    await page.screenshot({
+      path: `../../../.vitest-screenshots/documents-unified-${width}.png`,
+    });
+  });
+test('writes a new folder into the explicitly selected agent copy', async () => {
+  await page.viewport(1100, 850);
+  fixture(420);
+  await screen.findByText('Étude et validation');
+  fireEvent.change(
+    screen.getByRole('combobox', { name: 'Emplacement des documents' }),
+    { target: { value: 'mine' } },
+  );
+  await waitFor(() =>
+    expect(screen.getByRole('button', { name: 'Créer' })).toBeEnabled(),
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Créer' }));
+  fireEvent.change(screen.getByRole('textbox', { name: 'Titre' }), {
+    target: { value: 'Nouveau dossier' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+  await waitFor(() =>
+    expect(api.writes).toHaveBeenCalledWith(
+      'project',
+      'agent',
+      'mine',
+      'a'.repeat(64),
+      expect.objectContaining({
+        action: 'create',
+        kind: 'folder',
+        title: 'Nouveau dossier',
+      }),
+    ),
+  );
+});

@@ -39,6 +39,7 @@ vi.mock('@/lib/platform-session', () => ({
 }));
 vi.mock('@/hooks/use-deliverable-directory-aliases', () => ({
   useDeliverableDirectoryAliases: () => ({}),
+  useDeliverableBoards: () => [],
 }));
 vi.mock('./explorer-tasks', () => ({
   ExplorerTasks: ({ revealTaskId }: { revealTaskId?: string }) => (
@@ -316,15 +317,16 @@ describe('project explorer views', () => {
         'data-bound-root',
         '/workspaces/main/dossiers',
       );
-      fireEvent.click(screen.getByRole('tab', { name: 'Deliverables' }));
+      fireEvent.click(screen.getByRole('tab', { name: 'Documents' }));
       expect(screen.getByText('Deliverables inventory')).toBeInTheDocument();
       fireEvent.click(screen.getByRole('tab', { name: 'Sources' }));
       expect(screen.queryByTestId('file-tree')).toBeNull();
       expect(
         screen.getByRole('button', { name: 'Git fixture' }),
       ).toBeInTheDocument();
-      fireEvent.click(screen.getByRole('tab', { name: 'Folders' }));
-      fireEvent.change(screen.getByRole('combobox'), {
+      fireEvent.click(screen.getByRole('tab', { name: 'Documents' }));
+      fireEvent.click(screen.getByText('Existing folders'));
+      fireEvent.change(screen.getByRole('combobox', { name: 'Folders' }), {
         target: { value: 'docs' },
       });
       expect(screen.getByTestId('file-tree')).toHaveTextContent('/docs');

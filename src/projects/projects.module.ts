@@ -1,3 +1,5 @@
+import { DocumentLibraryController } from './document-library.controller';
+import { DocumentLibraryService } from './document-library.service';
 import { SettingsModule } from '../settings/settings.module';
 import { ProjectAgentLaunchService } from './project-agent-launch.service';
 import { CodexModule } from '../codex/codex.module';
@@ -51,6 +53,7 @@ import { GitDeliverablesService } from './git-deliverables.service';
     ProjectKnowledgeModule,
   ],
   controllers: [
+    DocumentLibraryController,
     GitDeliverablesController,
     ProjectIntegrityController,
     DocumentOrganizationController,
@@ -65,6 +68,7 @@ import { GitDeliverablesService } from './git-deliverables.service';
     WorkspaceResourcesController,
   ],
   providers: [
+    DocumentLibraryService,
     GitDeliverablesService,
     ProjectTaskRuntimeService,
     ProjectAgentLaunchService,

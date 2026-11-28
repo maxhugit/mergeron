@@ -1329,6 +1329,37 @@
     "title": "Deliverables and document approval",
     "articles": [
       {
+        "id": "unified-documents",
+        "title": "Unified documents and Git copy",
+        "summary": "Combine folders and deliverables and write directly to a Git copy while retaining existing documents.",
+        "keywords": [
+          "documents",
+          "Git",
+          "labels",
+          "migration"
+        ],
+        "sections": [
+          {
+            "title": "Choose and enable",
+            "paragraphs": [
+              "In Documents, choose local project space or this agent’s Git copy. Enable the library in an empty directory. An existing manifest is recognized automatically. The agent’s working folder is unchanged."
+            ]
+          },
+          {
+            "title": "Organize and verify",
+            "paragraphs": [
+              "Create a folder to share information, or a deliverable with a goal and primary task. Labels group files without creating subfolders. Changes are written directly to the copy; commit and push remain explicit. A review becomes outdated when its content or goal changes."
+            ]
+          },
+          {
+            "title": "Retain existing content",
+            "paragraphs": [
+              "Existing documents and history retains folders, documents, previous versions and task links. Import copies current deliverable versions without deleting originals. Different existing content blocks import; restricted deliverables need separate handling. Previous options remain available during the transition."
+            ]
+          }
+        ]
+      },
+      {
         "id": "deliverable-overview",
         "title": "Create a deliverable and organize links",
         "summary": "Describe the expected result and link the main task controlling its tracking.",
