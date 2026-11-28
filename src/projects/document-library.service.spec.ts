@@ -340,3 +340,33 @@ it('copies eight retained documents without changing their rows or earlier versi
     organization.onModuleDestroy();
   }
 });
+
+it('keeps Git documents readable after an old business binding was removed', async () => {
+  let state = await service.mutate('p', {
+    ...scope,
+    revision: null,
+    action: 'initialize',
+  });
+  state = await service.mutate('p', {
+    ...scope,
+    revision: state.revision,
+    action: 'create',
+    title: 'Retained files',
+    kind: 'folder',
+  });
+  database.db
+    .insert(projectResources)
+    .values({
+      id: 'former-board',
+      projectId: 'p',
+      name: 'Former source',
+      type: 'deliverable_board',
+      config: {
+        documentEntryBindings: { [state.entries[0].id]: 'removed-deliverable' },
+      },
+      createdAt: 1,
+      updatedAt: 1,
+    })
+    .run();
+  expect((await service.read('p', scope)).entries[0].business).toBeNull();
+});

@@ -171,7 +171,15 @@ export class DocumentLibraryService {
               `legacy-${digest(JSON.stringify([projectId, board.id, item.id])).slice(0, 32)}` ===
               entryId,
           )?.id;
-      if (!localId) continue;
+      if (
+        !localId ||
+        !this.db
+          .select()
+          .from(projectDeliverables)
+          .where(eq(projectDeliverables.id, localId))
+          .get()
+      )
+        continue;
       const item = this.deliverables.get(projectId, board.id, localId);
       if (item.confidentiality === 'restricted')
         throw new ForbiddenException('DOCUMENT_LIBRARY_RESTRICTED');
