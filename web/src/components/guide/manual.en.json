@@ -1610,9 +1610,15 @@
           {
             "title": "Unified documents",
             "paragraphs": [
-              "Documents shows folders and deliverables in one inventory. Choose local or Git from each entry’s menu. Git automatically uses this agent’s single copy. Writes are direct; former synchronization and export settings are no longer used.",
-              "Changing storage transfers all versions and labels while preserving task links. Collisions block the switch and originals are retained. Each agent sees its own copy’s state; commit and push remain explicit."
+              "Documents shows folders and deliverables in one inventory. Choose local or Git from each entry’s menu. Git automatically uses this agent’s single copy. Writes are direct; former synchronization and export settings are no longer used."
             ]
+          },
+          {
+            "title": "Transfer and preserve versions",
+            "paragraphs": [
+              "Changing storage transfers all versions and labels while preserving task links. Collisions block the switch and originals are retained. Each agent sees its own copy’s state; commit and push remain explicit."
+            ],
+            "warning": "A collision blocks transfer. Keep a backup and resolve differences before retrying; commits and pushes are never automatic."
           }
         ],
         "related": [
@@ -1634,9 +1640,15 @@
           {
             "title": "Unified documents",
             "paragraphs": [
-              "Documents shows folders and deliverables in one inventory. Choose local or Git from each entry’s menu. Git automatically uses this agent’s single copy. Writes are direct; former synchronization and export settings are no longer used.",
-              "Changing storage transfers all versions and labels while preserving task links. Collisions block the switch and originals are retained. Each agent sees its own copy’s state; commit and push remain explicit."
+              "Documents shows folders and deliverables in one inventory. Choose local or Git from each entry’s menu. Git automatically uses this agent’s single copy. Writes are direct; former synchronization and export settings are no longer used."
             ]
+          },
+          {
+            "title": "Transfer and preserve versions",
+            "paragraphs": [
+              "Changing storage transfers all versions and labels while preserving task links. Collisions block the switch and originals are retained. Each agent sees its own copy’s state; commit and push remain explicit."
+            ],
+            "warning": "A collision blocks transfer. Keep a backup and resolve differences before retrying; commits and pushes are never automatic."
           }
         ],
         "related": [

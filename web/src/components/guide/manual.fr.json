@@ -1610,9 +1610,15 @@
           {
             "title": "Documents unifiés",
             "paragraphs": [
-              "Dans Documents, dossiers et livrables apparaissent dans une seule liste. Choisissez local ou Git dans le menu de chaque entrée. Git utilise automatiquement l’unique copie de cet agent. Les écritures sont directes ; les anciens réglages de synchronisation et d’export ne sont plus utilisés.",
-              "Changer le stockage transfère toutes les versions et les étiquettes, en conservant les liens de tâches. Les collisions bloquent la bascule et les originaux sont conservés. Chaque agent voit uniquement l’état de sa propre copie ; commit et push restent explicites."
+              "Dans Documents, dossiers et livrables apparaissent dans une seule liste. Choisissez local ou Git dans le menu de chaque entrée. Git utilise automatiquement l’unique copie de cet agent. Les écritures sont directes ; les anciens réglages de synchronisation et d’export ne sont plus utilisés."
             ]
+          },
+          {
+            "title": "Transférer et conserver les versions",
+            "paragraphs": [
+              "Changer le stockage transfère toutes les versions et les étiquettes, en conservant les liens de tâches. Les collisions bloquent la bascule et les originaux sont conservés. Chaque agent voit uniquement l’état de sa propre copie ; commit et push restent explicites."
+            ],
+            "warning": "Une collision empêche le transfert. Conservez une sauvegarde et résolvez les différences avant de réessayer ; aucun commit ou push n’est automatique."
           }
         ],
         "related": [
@@ -1634,9 +1640,15 @@
           {
             "title": "Documents unifiés",
             "paragraphs": [
-              "Dans Documents, dossiers et livrables apparaissent dans une seule liste. Choisissez local ou Git dans le menu de chaque entrée. Git utilise automatiquement l’unique copie de cet agent. Les écritures sont directes ; les anciens réglages de synchronisation et d’export ne sont plus utilisés.",
-              "Changer le stockage transfère toutes les versions et les étiquettes, en conservant les liens de tâches. Les collisions bloquent la bascule et les originaux sont conservés. Chaque agent voit uniquement l’état de sa propre copie ; commit et push restent explicites."
+              "Dans Documents, dossiers et livrables apparaissent dans une seule liste. Choisissez local ou Git dans le menu de chaque entrée. Git utilise automatiquement l’unique copie de cet agent. Les écritures sont directes ; les anciens réglages de synchronisation et d’export ne sont plus utilisés."
             ]
+          },
+          {
+            "title": "Transférer et conserver les versions",
+            "paragraphs": [
+              "Changer le stockage transfère toutes les versions et les étiquettes, en conservant les liens de tâches. Les collisions bloquent la bascule et les originaux sont conservés. Chaque agent voit uniquement l’état de sa propre copie ; commit et push restent explicites."
+            ],
+            "warning": "Une collision empêche le transfert. Conservez une sauvegarde et résolvez les différences avant de réessayer ; aucun commit ou push n’est automatique."
           }
         ],
         "related": [
