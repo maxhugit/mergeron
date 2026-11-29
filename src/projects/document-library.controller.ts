@@ -13,6 +13,7 @@ import type { SchemaObject } from '@nestjs/swagger';
 import {
   UnifiedDocumentsService,
   unifiedDocumentCommandSchema,
+  documentReadIssues,
 } from './unified-documents.service';
 
 @Controller('projects/:projectId/documents')
@@ -43,7 +44,13 @@ export class DocumentLibraryController {
         },
         entries: {
           type: 'array',
-          items: { type: 'object', additionalProperties: true },
+          items: {
+            type: 'object',
+            additionalProperties: true,
+            properties: {
+              readIssue: { type: 'string', enum: [...documentReadIssues] },
+            },
+          },
         },
       },
     },

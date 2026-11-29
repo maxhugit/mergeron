@@ -1,5 +1,23 @@
 [
   {
+    "tag": "v0.8.14",
+    "date": "2026-11-29",
+    "highlights": {
+      "fr": [
+        "Documents ignore les dépendances et caches techniques des dossiers de travail, notamment node_modules, pour éviter de les compter comme des documents.",
+        "Un dossier dépassant les limites de lecture ne masque plus tous les dossiers et livrables du projet : le problème est indiqué sur la seule entrée concernée, en français ou en anglais.",
+        "Les limites de sécurité restent appliquées. Aucun inventaire partiel ne peut être transféré et aucun fichier existant n’est supprimé.",
+        "Le résumé documentaire transmis aux agents reste borné ; l’inventaire affiché et le catalogue des publications conservent toutes les références."
+      ],
+      "en": [
+        "Documents ignores dependency and cache trees in working folders, including node_modules, instead of counting them as documents.",
+        "A folder that exceeds reading limits no longer hides all project folders and deliverables: only the affected entry reports its issue, in French or English.",
+        "Safety limits remain enforced. Partial inventories cannot be transferred and existing files are not deleted.",
+        "Document summaries sent to agents remain bounded; the displayed inventory and publication catalog retain all references."
+      ]
+    }
+  },
+  {
     "tag": "v0.8.13",
     "date": "2026-11-29",
     "highlights": {

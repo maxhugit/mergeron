@@ -1342,7 +1342,7 @@
           {
             "title": "Une seule liste",
             "paragraphs": [
-              "Documents regroupe dossiers et livrables, quel que soit leur emplacement. Les étiquettes organisent les fichiers sans sous-dossiers. Un livrable ajoute objectif, vérification et liens de tâches."
+              "Documents regroupe dossiers et livrables, quel que soit leur emplacement. Les étiquettes organisent les fichiers sans sous-dossiers. Un livrable ajoute objectif, vérification et liens de tâches. Les dépendances et caches techniques des anciens dossiers ne sont pas listés comme documents. Un dossier dépassant les limites ou illisible est signalé individuellement ; les autres entrées restent accessibles et aucun fichier n’est supprimé. Les références transmises automatiquement à l’agent sont résumées ; l’inventaire affiché et le catalogue des publications restent complets."
             ]
           },
           {

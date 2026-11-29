@@ -28,6 +28,7 @@ export type DocumentLibraryReadResponses = {
             writable?: boolean;
         }>;
         entries: Array<{
+            readIssue?: 'tooManyFiles' | 'tooDeep' | 'unsafePath' | 'fileLimit' | 'unavailable';
             [key: string]: unknown;
         }>;
     };

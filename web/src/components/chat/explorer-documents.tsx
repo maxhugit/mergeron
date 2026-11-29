@@ -18,6 +18,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { translationKey } from '@/locales/translation-key';
 import {
   Dialog,
   DialogContent,
@@ -312,7 +313,9 @@ export function ExplorerDocuments({
                     {entry.title}
                   </span>
                   <span className="text-xs text-muted-foreground">
-                    {t('documentsCount', { count: entry.files.length })}
+                    {entry.readIssue
+                      ? t('documentsReadIssueLabel')
+                      : t('documentsCount', { count: entry.files.length })}
                   </span>
                 </button>
                 <span
@@ -458,7 +461,13 @@ export function ExplorerDocuments({
                   role="status"
                   className="break-words border-t px-3 py-2 text-xs text-muted-foreground"
                 >
-                  {t('documentsMissingInCopy')}
+                  {entry.readIssue
+                    ? t(
+                        translationKey(
+                          `documentsReadIssues.${entry.readIssue}`,
+                        ),
+                      )
+                    : t('documentsMissingInCopy')}
                 </p>
               )}
               {expanded && (

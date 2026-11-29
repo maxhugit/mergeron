@@ -781,5 +781,13 @@
   "documentsFileHistory": "Historique de {{name}}",
   "documentsHistoryDescription": "Un document dans la liste, plusieurs versions conservées. Restaurer crée une nouvelle version.",
   "documentsCurrentVersion": "Version actuelle",
-  "documentsDownloadVersion": "Télécharger la version"
+  "documentsDownloadVersion": "Télécharger la version",
+  "documentsReadIssueLabel": "Lecture indisponible",
+  "documentsReadIssues": {
+    "tooManyFiles": "Ce dossier dépasse la limite de 1 000 fichiers. Les autres documents restent accessibles. Aucun fichier n’a été supprimé.",
+    "tooDeep": "Ce dossier contient trop de niveaux imbriqués pour être affiché ici. Les autres documents restent accessibles.",
+    "unsafePath": "Ce dossier contient un lien ou un chemin non pris en charge. Les autres documents restent accessibles.",
+    "fileLimit": "Un fichier de ce dossier dépasse les limites de lecture. Les autres documents restent accessibles.",
+    "unavailable": "Ce dossier a changé ou ne peut pas être lu actuellement. Actualisez pour réessayer. Les autres documents restent accessibles."
+  }
 }

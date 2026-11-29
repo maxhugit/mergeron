@@ -35,10 +35,27 @@ sous `.versions/<empreinte-du-nom>/<empreinte-du-contenu>` dans l’entrée ; le
 numéros, dates, auteurs et commentaires figurent dans le manifeste. Ce répertoire
 technique n’apparaît pas comme un sous-dossier utilisateur.
 
+Lors de la lecture des dossiers locaux antérieurs, les répertoires techniques
+`node_modules`, `bower_components`, `__pycache__` et `site-packages`, ainsi que
+les entrées cachées, ne sont pas inventoriés comme documents. Ils restent sur
+disque, sans modification. Les répertoires ordinaires, y compris `build`, restent
+visibles. La limite de 1 000 fichiers et de 16 niveaux est conservée par dossier.
+Un dépassement, un lien non pris en charge ou un fichier illisible signale
+uniquement l’entrée concernée, sans masquer les autres dossiers et livrables.
+Aucune liste partielle n’est publiée et les transferts de cette entrée sont
+bloqués jusqu’à résolution. Le prochain rafraîchissement relit son état.
+
 L’historique permet de télécharger une version ou de la restaurer comme nouvelle
 version. Les modifications externes du fichier courant sont visibles au
 rafraîchissement ; Git reste nécessaire pour retrouver un état externe jamais
 retenu par Mergeron. Commit et push restent des actions explicites dans Sources.
+
+Le contexte automatique de l’agent est un résumé borné : au plus 100 entrées,
+100 références de fichiers au total et 20 par entrée, avec priorité aux livrables.
+Les compteurs et indicateurs de troncature signalent les références omises ; le
+répertoire autorisé reste indiqué pour une lecture à la demande. Ce résumé ne
+réduit ni l’inventaire affiché ni le catalogue complet utilisé pour les publications
+versionnées de l’agent.
 
 Les ajouts et modifications écrivent directement dans le stockage actif. Aucun
 service de synchronisation des livrables n’est enregistré, aucun export miroir
@@ -104,7 +121,10 @@ flowchart TD
 Les routes sous `/api/projects/:projectId/documents` exposent lecture, commande,
 fichier et historique dans le contexte d’un agent. La commande publique propose
 `create`, `update`, `write`, `approve`, `linkTask` et `transfer` ; `storage` vaut
-`local` ou `git`. L’initialisation technique est interne. Le catalogue privé
+`local` ou `git`. L’initialisation technique est interne. Le champ optionnel
+`readIssue` d’une entrée décrit sa limitation de lecture ;
+`available` et `writable` sont alors faux, et aucun fichier partiel n’est renvoyé.
+Le catalogue privé
 `.mergeron-system/document-locations.json` conserve les choix de stockage et les
 empreintes des emplacements inactifs, sans miroir des fichiers Git.
 
