@@ -1340,23 +1340,29 @@
         ],
         "sections": [
           {
-            "title": "Choisir et activer",
+            "title": "Une seule liste",
             "paragraphs": [
-              "Dans Documents, choisissez l’espace local ou la copie Git propre à cet agent. Activez la bibliothèque dans un répertoire vide. Un manifeste existant est reconnu automatiquement. Le dossier de travail de l’agent ne change pas."
+              "Documents regroupe dossiers et livrables, quel que soit leur emplacement. Les étiquettes organisent les fichiers sans sous-dossiers. Un livrable ajoute objectif, vérification et liens de tâches."
             ]
           },
           {
-            "title": "Organiser et vérifier",
+            "title": "Choisir le stockage par entrée",
             "paragraphs": [
-              "Créez un dossier pour partager des informations, ou un livrable avec objectif et tâche principale. Les étiquettes regroupent les fichiers sans créer de sous-dossiers. Les modifications sont écrites directement dans la copie ; commit et push restent explicites. Une vérification devient obsolète dès que son contenu ou son objectif change."
+              "À la création ou dans le menu de chaque entrée, choisissez local ou Git. Sans Git, le stockage reste local. Chaque agent utilise automatiquement son unique copie Git et voit son propre état, même différent des autres agents. Une entrée absente de sa copie est signalée sans recopier les fichiers d’un autre agent."
             ]
           },
           {
-            "title": "Conserver l’existant",
+            "title": "Écrire et conserver les versions",
             "paragraphs": [
-              "La section Documents existants et historique conserve les dossiers, documents, anciennes versions et liens de tâches. La reprise d’un livrable copie ses versions courantes sans supprimer les originaux. Une collision différente bloque la reprise ; les livrables confidentiels nécessitent un traitement distinct. Les anciennes options restent disponibles pendant cette transition."
+              "Les changements écrivent directement dans le stockage actif, sans synchronisation. L’interface affiche un seul document ; ses anciennes versions sont conservées dans des fichiers distincts. Ouvrez Historique pour télécharger ou restaurer une version. Commit et push restent explicites."
+            ]
+          },
+          {
+            "title": "Changer de stockage",
+            "paragraphs": [
+              "Le transfert local/Git conserve fichiers, versions, étiquettes et liens de tâches. La référence ne bascule qu’après vérification. Les documents antérieurs apparaissent dans la même liste ; les originaux sont conservés. Une collision ou un changement concurrent bloque le transfert."
             ],
-            "warning": "La reprise conserve les originaux. Un fichier différent bloque l’opération ; commit et push ne sont jamais automatiques."
+            "warning": "Les livrables confidentiels ne peuvent pas être transférés dans Git par cette commande."
           }
         ],
         "related": [

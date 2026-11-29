@@ -1340,23 +1340,29 @@
         ],
         "sections": [
           {
-            "title": "Choose and enable",
+            "title": "One inventory",
             "paragraphs": [
-              "In Documents, choose local project space or this agent’s Git copy. Enable the library in an empty directory. An existing manifest is recognized automatically. The agent’s working folder is unchanged."
+              "Documents combines folders and deliverables regardless of storage. Labels organize files without nested folders. Deliverables add a goal, review and task links."
             ]
           },
           {
-            "title": "Organize and verify",
+            "title": "Choose storage per entry",
             "paragraphs": [
-              "Create a folder to share information, or a deliverable with a goal and primary task. Labels group files without creating subfolders. Changes are written directly to the copy; commit and push remain explicit. A review becomes outdated when its content or goal changes."
+              "Choose local or Git when creating an entry or from its menu. Without Git, storage stays local. Each agent automatically uses its single Git copy and sees its own state, even when other copies differ. Missing entries are reported without copying another agent’s files."
             ]
           },
           {
-            "title": "Retain existing content",
+            "title": "Write and retain versions",
             "paragraphs": [
-              "Existing documents and history retains folders, documents, previous versions and task links. Import copies current deliverable versions without deleting originals. Different existing content blocks import; restricted deliverables need separate handling. Previous options remain available during the transition."
+              "Changes write directly to active storage without synchronization. The interface shows one document; retained versions live in separate files. Open History to download or restore a version. Commit and push remain explicit."
+            ]
+          },
+          {
+            "title": "Change storage",
+            "paragraphs": [
+              "Local/Git transfers preserve files, versions, labels and task links. Active storage changes only after verification. Existing documents appear in the same inventory and originals are retained. Collisions or concurrent changes block a transfer."
             ],
-            "warning": "Import retains originals. Different existing content blocks the operation; commit and push are never automatic."
+            "warning": "Restricted deliverables cannot be transferred to Git through this command."
           }
         ],
         "related": [

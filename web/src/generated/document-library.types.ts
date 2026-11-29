@@ -40,7 +40,7 @@ export type DocumentLibraryWriteData = {
         agentThreadId: string;
         copyId: string | null;
         revision: string | null;
-        action: 'initialize' | 'create' | 'update' | 'write' | 'approve' | 'import' | 'linkTask';
+        action: 'create' | 'update' | 'write' | 'approve' | 'linkTask' | 'transfer';
         directory?: string;
         entryId?: string;
         title?: string;
@@ -58,6 +58,7 @@ export type DocumentLibraryWriteData = {
         expectedBusinessVersion?: number;
         deliverableId?: string;
         hash?: string;
+        storage?: 'local' | 'git';
     };
     path: {
         projectId: string;

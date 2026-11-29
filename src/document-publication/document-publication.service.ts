@@ -1,3 +1,5 @@
+import { ModuleRef } from '@nestjs/core';
+import type { UnifiedDocumentsService } from '../projects/unified-documents.service';
 import {
   Inject,
   Injectable,
@@ -127,6 +129,7 @@ export class DocumentPublicationService implements OnModuleDestroy {
     private readonly protection: DocumentProtectionService,
     manager: CodexProcessManager,
     @Optional() private readonly localAgents?: LocalAgentsService,
+    @Optional() private readonly modules?: ModuleRef,
   ) {
     manager.addListener('notification', (note: ServerNotification) => {
       if (
@@ -279,6 +282,29 @@ export class DocumentPublicationService implements OnModuleDestroy {
           })),
         })),
     );
+    let storage: UnifiedDocumentsService | undefined;
+    try {
+      storage = this.modules?.get<UnifiedDocumentsService>(
+        'PROJECT_DOCUMENT_STORAGE',
+        { strict: false },
+      );
+    } catch {
+      /* Provider is optional in isolated runtimes. */
+    }
+    const inventory = await storage?.agentContext(threadId);
+    for (const target of catalog) {
+      const entry = inventory?.entries.find(
+        (entry) =>
+          entry.business?.boardId === target.resourceId &&
+          entry.business.id === target.deliverableId,
+      );
+      if (entry)
+        target.documents = entry.documents.map((document) => ({
+          documentId: document.documentId,
+          name: document.name,
+          expectedVersion: document.version,
+        }));
+    }
     const active = scope;
     const context = [
       '<document_publication>',
@@ -421,6 +447,29 @@ export class DocumentPublicationService implements OnModuleDestroy {
         await this.stageDraft(scope, request!.file, file);
         if (scope.revoked || this.scopes.get(scope.threadId) !== scope)
           throw new Error('The save operation was revoked before commit');
+        let storage: UnifiedDocumentsService | undefined;
+        try {
+          storage = this.modules?.get<UnifiedDocumentsService>(
+            'PROJECT_DOCUMENT_STORAGE',
+            { strict: false },
+          );
+        } catch {
+          /* Standalone tests and old installations have no direct storage provider. */
+        }
+        const direct = await storage?.publication(
+          scope.projectId,
+          request!.resourceId,
+          request!.deliverableId,
+          scope.threadId,
+          file,
+          request!.expectedVersion,
+          request!.documentId,
+        );
+        if (direct)
+          return {
+            document: { id: direct.documentId, sourcePath: direct.path },
+            version: { number: direct.version },
+          };
         return this.deliverables.addDocumentVersion(
           scope.projectId,
           request!.resourceId,
@@ -449,7 +498,7 @@ export class DocumentPublicationService implements OnModuleDestroy {
         scope.access.identities.requireActive(identity);
         scope.access.identities.requireAdministrator(identity);
         result = await accessContext.run(
-          { ...scope.access, identity },
+          { ...scope.access, identity, localAgentThreadId: scope.threadId },
           operation,
         );
       } else result = await operation();

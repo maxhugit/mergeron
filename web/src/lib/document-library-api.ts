@@ -10,6 +10,16 @@ export interface LibraryFile {
   sha256: string | null;
   size: number;
   path: string;
+  currentVersionNumber?: number;
+  versions?: {
+    id?: string;
+    number: number;
+    sha256: string;
+    size?: number;
+    createdAt: number;
+    author: string;
+    comment: string;
+  }[];
 }
 export interface LibraryEntry {
   id: string;
@@ -21,6 +31,10 @@ export interface LibraryEntry {
   hash: string;
   validation: 'not_required' | 'pending' | 'approved' | 'outdated';
   nestedDirectories: string[];
+  storage: 'local' | 'git';
+  available: boolean;
+  writable: boolean;
+  origin?: 'local' | 'git' | 'deliverable' | 'folder';
   business?: {
     boardId: string;
     id: string;
@@ -34,6 +48,7 @@ export interface LibraryState {
   directory: string;
   copyId: string | null;
   writable: boolean;
+  gitAvailable: boolean;
   copies: { id: string; name: string; writable: boolean }[];
   entries: LibraryEntry[];
 }

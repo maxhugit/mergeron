@@ -35,6 +35,7 @@ vi.mock('@/lib/document-library-api', () => ({
     api.writes(...args);
     return Promise.resolve(api.state);
   },
+  libraryHistory: () => Promise.resolve([]),
   readLibraryFile: () =>
     Promise.resolve({
       name: 'notes.md',
@@ -56,8 +57,9 @@ beforeEach(async () => {
   api.state = {
     revision: 'a'.repeat(64),
     directory: 'documents-projet',
-    copyId: null,
+    copyId: 'mine',
     writable: true,
+    gitAvailable: true,
     copies: [
       { id: 'mine', name: 'Copie Git de cet agent · main', writable: true },
     ],
@@ -80,6 +82,9 @@ beforeEach(async () => {
         hash: 'b'.repeat(64),
         validation: 'not_required',
         nestedDirectories: [],
+        storage: 'local',
+        available: true,
+        writable: true,
       },
       {
         id: 'deliverable',
@@ -99,6 +104,9 @@ beforeEach(async () => {
         hash: 'c'.repeat(64),
         validation: 'outdated',
         nestedDirectories: [],
+        storage: 'local',
+        available: true,
+        writable: true,
       },
     ],
   };
@@ -117,8 +125,6 @@ function fixture(width: number) {
         <ExplorerDocuments
           project={project}
           agentThreadId="agent"
-          legacyFolders={<div>Dossiers conservés</div>}
-          legacyDeliverables={<div>Historique conservé</div>}
           onFile={vi.fn()}
         />
       </div>
@@ -130,6 +136,11 @@ for (const width of [1280, 390, 320])
     await page.viewport(width, 850);
     fixture(Math.min(width, 420));
     await screen.findByText('Étude et validation');
+    expect(screen.queryByText('Dossiers existants')).toBeNull();
+    expect(screen.queryByText('Livrables et historique existants')).toBeNull();
+    expect(
+      screen.queryByRole('combobox', { name: 'Emplacement des documents' }),
+    ).toBeNull();
     fireEvent.click(
       screen.getByRole('button', { name: /^Pièces de référence et documents/ }),
     );
@@ -150,28 +161,26 @@ test('writes a new folder into the explicitly selected agent copy', async () => 
   await page.viewport(1100, 850);
   fixture(420);
   await screen.findByText('Étude et validation');
-  fireEvent.change(
-    screen.getByRole('combobox', { name: 'Emplacement des documents' }),
-    { target: { value: 'mine' } },
-  );
-  await waitFor(() =>
-    expect(screen.getByRole('button', { name: 'Créer' })).toBeEnabled(),
-  );
   fireEvent.click(screen.getByRole('button', { name: 'Créer' }));
   fireEvent.change(screen.getByRole('textbox', { name: 'Titre' }), {
     target: { value: 'Nouveau dossier' },
   });
+  fireEvent.change(
+    screen.getByRole('combobox', { name: 'Stockage de cette entrée' }),
+    { target: { value: 'git' } },
+  );
   fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
   await waitFor(() =>
     expect(api.writes).toHaveBeenCalledWith(
       'project',
       'agent',
-      'mine',
+      '',
       'a'.repeat(64),
       expect.objectContaining({
         action: 'create',
         kind: 'folder',
         title: 'Nouveau dossier',
+        storage: 'git',
       }),
     ),
   );

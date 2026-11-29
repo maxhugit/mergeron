@@ -163,6 +163,7 @@ it('writes checkout bytes directly, retains prior bytes and detects external cha
   expect(state.entries[0].validation).toBe('outdated');
   expect(await service.history('p', scope, entryId, 'notes.md')).toEqual([
     digest('first'),
+    digest('second'),
   ]);
   expect(
     (
