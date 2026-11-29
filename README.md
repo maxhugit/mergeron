@@ -37,7 +37,7 @@ déploiement manuel ou Compose n’est nécessaire.
 - projets, participants, droits et espaces de travail séparés ;
 - conversations, agents de développement et chat ;
 - tâches, planning, sous-tâches et automatisations ;
-- livrables et documents versionnés ;
+- [documents unifiés et écriture directe dans Git](docs/documents-unifies.md), avec conservation des versions existantes ;
 - explorateurs de fichiers et terminaux ;
 - dépôts Git, préparation des commits, branches et pull requests ;
 - connexions de projet indépendantes des dossiers, accès SSH/SFTP/FTPS/FTP explicitement disponibles aux agents ;

@@ -3,6 +3,7 @@ import {
   type ExplorerTab,
 } from '@/hooks/use-project-explorer-tab';
 import { ExplorerTasks } from './explorer-tasks';
+import { ExplorerDocuments } from './explorer-documents';
 import { ExplorerDeliverables } from './explorer-deliverables';
 /** Right-hand explorer with a divider preview: dragging never reflows the transcript. */
 import {
@@ -17,7 +18,6 @@ import { useTranslation } from 'react-i18next';
 import {
   X,
   Loader2,
-  Folder,
   MapPin,
   Package,
   GitBranch,
@@ -236,6 +236,47 @@ export function WorkspaceTree({
       cancelled = true;
     };
   }, [cwd, adoptedCwd, browserStore, project?.id, foldersRoot, hasProject]);
+  const legacyFolders = project ? (
+    <>
+      <div className="shrink-0 border-b p-2">
+        {folderConnections.length > 1 && (
+          <select
+            className="w-full rounded border bg-background p-1 text-xs"
+            aria-label={tw('explorerFolders')}
+            value={folderConnection?.id ?? ''}
+            onChange={(event) => {
+              setFolderConnectionId(event.target.value);
+              const next = folderConnections.find(
+                (w) => w.id === event.target.value,
+              )!;
+              browserStore
+                .getState()
+                .setRootDir(
+                  next.primary ? projectRoot + '/dossiers' : next.path,
+                );
+            }}
+          >
+            {folderConnections.map((connection) => (
+              <option key={connection.id} value={connection.id}>
+                {connection.primary ? tw('explorerFolders') : connection.name}
+              </option>
+            ))}
+          </select>
+        )}
+      </div>
+      <FileTree
+        agentThreadId={agentThreadId}
+        personId={session.data?.personId}
+        project={project}
+        workspaceRoot={{ path: foldersRoot, name: tw('explorerFolders') }}
+        onReferenceDirectory={onActiveWorkspaceChange}
+        onFileClick={(path) => {
+          onFile(path);
+          onMobileClose();
+        }}
+      />
+    </>
+  ) : null;
   const contents = (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex h-11 shrink-0 items-center border-b px-3 text-xs font-medium">
@@ -284,7 +325,6 @@ export function WorkspaceTree({
           >
             {(
               [
-                'folders',
                 'deliverables',
                 ...(project?.resources.some((r) => r.type === 'task_board')
                   ? ['tasks' as const]
@@ -293,21 +333,22 @@ export function WorkspaceTree({
               ] as const
             ).map((kind) => {
               const Icon =
-                kind === 'folders'
-                  ? Folder
-                  : kind === 'deliverables'
-                    ? Package
-                    : kind === 'tasks'
-                      ? ListChecks
-                      : GitBranch;
+                kind === 'deliverables'
+                  ? Package
+                  : kind === 'tasks'
+                    ? ListChecks
+                    : GitBranch;
               return (
                 <button
                   key={kind}
                   type="button"
                   role="tab"
-                  aria-selected={view === kind}
+                  aria-selected={
+                    view === kind ||
+                    (kind === 'deliverables' && view === 'folders')
+                  }
                   disabled={preference.loading || preference.saving}
-                  className={`flex min-w-0 flex-1 items-center justify-center gap-1 border-b-2 px-1 py-3 text-xs ${view === kind ? 'border-primary text-primary' : 'border-transparent text-muted-foreground'}`}
+                  className={`flex min-w-0 flex-1 items-center justify-center gap-1 border-b-2 px-1 py-3 text-xs ${view === kind || (kind === 'deliverables' && view === 'folders') ? 'border-primary text-primary' : 'border-transparent text-muted-foreground'}`}
                   onClick={() => {
                     setSelection({ owner, view: kind, kind: 'manual' });
                     void preference.select(kind).then((saved) => {
@@ -320,19 +361,15 @@ export function WorkspaceTree({
                             : current,
                         );
                     });
-                    if (kind === 'folders')
-                      browserStore.getState().setRootDir(foldersRoot);
                   }}
                 >
                   <Icon className="h-3.5 w-3.5" />
                   {kind === 'tasks'
                     ? tw('sidebarTasks')
                     : tw(
-                        kind === 'folders'
-                          ? 'explorerFolders'
-                          : kind === 'deliverables'
-                            ? 'explorerDeliverables'
-                            : 'explorerSources',
+                        kind === 'deliverables'
+                          ? 'documentsTab'
+                          : 'explorerSources',
                       )}
                 </button>
               );
@@ -360,16 +397,25 @@ export function WorkspaceTree({
           <Loader2 className="size-4 animate-spin" aria-hidden="true" />
         </div>
       ) : project ? (
-        view === 'deliverables' ? (
-          <ExplorerDeliverables
-            preferredGitResourceId={gitResourceId}
+        view === 'deliverables' || view === 'folders' ? (
+          <ExplorerDocuments
+            key={owner}
             project={project}
             agentThreadId={agentThreadId}
-            pending={activeWorkspacePending}
-            onReference={onActiveWorkspaceChange}
             onFile={onFile}
-            revealPath={revealDeliverable}
-            revealRequestId={workReveal.deliverables}
+            legacyFolders={legacyFolders}
+            legacyDeliverables={
+              <ExplorerDeliverables
+                preferredGitResourceId={gitResourceId}
+                project={project}
+                agentThreadId={agentThreadId}
+                pending={activeWorkspacePending}
+                onReference={onActiveWorkspaceChange}
+                onFile={onFile}
+                revealPath={revealDeliverable}
+                revealRequestId={workReveal.deliverables}
+              />
+            }
           />
         ) : view === 'tasks' ? (
           <ExplorerTasks
@@ -413,49 +459,7 @@ export function WorkspaceTree({
               }}
             />
           </FileBrowserContext.Provider>
-        ) : (
-          <>
-            <div className="shrink-0 border-b p-2">
-              {folderConnections.length > 1 && (
-                <select
-                  className="w-full rounded border bg-background p-1 text-xs"
-                  aria-label={tw('explorerFolders')}
-                  value={folderConnection?.id ?? ''}
-                  onChange={(event) => {
-                    setFolderConnectionId(event.target.value);
-                    const next = folderConnections.find(
-                      (w) => w.id === event.target.value,
-                    )!;
-                    browserStore
-                      .getState()
-                      .setRootDir(
-                        next.primary ? projectRoot + '/dossiers' : next.path,
-                      );
-                  }}
-                >
-                  {folderConnections.map((connection) => (
-                    <option key={connection.id} value={connection.id}>
-                      {connection.primary
-                        ? tw('explorerFolders')
-                        : connection.name}
-                    </option>
-                  ))}
-                </select>
-              )}
-            </div>
-            <FileTree
-              agentThreadId={agentThreadId}
-              personId={session.data?.personId}
-              project={project}
-              workspaceRoot={{ path: foldersRoot, name: tw('explorerFolders') }}
-              onReferenceDirectory={onActiveWorkspaceChange}
-              onFileClick={(path) => {
-                onFile(path);
-                onMobileClose();
-              }}
-            />
-          </>
-        )
+        ) : null
       ) : cwd && adoptedCwd === cwd && currentRoot ? (
         <FileTree
           onFileClick={(path) => {

@@ -1329,6 +1329,42 @@
     "title": "Livrables et validation documentaire",
     "articles": [
       {
+        "id": "unified-documents",
+        "title": "Documents unifiés et copie Git",
+        "summary": "Réunir dossiers et livrables et écrire directement dans une copie Git, en conservant les documents existants.",
+        "keywords": [
+          "documents",
+          "Git",
+          "labels",
+          "migration"
+        ],
+        "sections": [
+          {
+            "title": "Choisir et activer",
+            "paragraphs": [
+              "Dans Documents, choisissez l’espace local ou la copie Git propre à cet agent. Activez la bibliothèque dans un répertoire vide. Un manifeste existant est reconnu automatiquement. Le dossier de travail de l’agent ne change pas."
+            ]
+          },
+          {
+            "title": "Organiser et vérifier",
+            "paragraphs": [
+              "Créez un dossier pour partager des informations, ou un livrable avec objectif et tâche principale. Les étiquettes regroupent les fichiers sans créer de sous-dossiers. Les modifications sont écrites directement dans la copie ; commit et push restent explicites. Une vérification devient obsolète dès que son contenu ou son objectif change."
+            ]
+          },
+          {
+            "title": "Conserver l’existant",
+            "paragraphs": [
+              "La section Documents existants et historique conserve les dossiers, documents, anciennes versions et liens de tâches. La reprise d’un livrable copie ses versions courantes sans supprimer les originaux. Une collision différente bloque la reprise ; les livrables confidentiels nécessitent un traitement distinct. Les anciennes options restent disponibles pendant cette transition."
+            ],
+            "warning": "La reprise conserve les originaux. Un fichier différent bloque l’opération ; commit et push ne sont jamais automatiques."
+          }
+        ],
+        "related": [
+          "deliverable-versions",
+          "git-local"
+        ]
+      },
+      {
         "id": "deliverable-overview",
         "title": "Créer un livrable et organiser ses liens",
         "summary": "Décrire le résultat attendu et relier la tâche principale qui pilote son suivi.",
