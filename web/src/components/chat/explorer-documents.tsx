@@ -777,7 +777,7 @@ function FileHistory({
         }))
       : [];
   const versions =
-    file.sha256 && !retained.some((version) => version.sha256 === file.sha256)
+    file.sha256 && retained.at(-1)?.sha256 !== file.sha256
       ? [
           ...retained,
           {
@@ -824,7 +824,9 @@ function FileHistory({
               <div className="min-w-0 flex-1">
                 <p>
                   V{version.number}
-                  {version.sha256 === file.sha256
+                  {version.sha256 === file.sha256 &&
+                  version.number ===
+                    (file.currentVersionNumber ?? versions.at(-1)?.number)
                     ? ` · ${t('documentsCurrentVersion')}`
                     : ''}
                 </p>

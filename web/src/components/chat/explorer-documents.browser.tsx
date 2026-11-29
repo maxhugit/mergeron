@@ -185,3 +185,30 @@ test('writes a new folder into the explicitly selected agent copy', async () => 
     ),
   );
 });
+test('shows the observed current version when external bytes match an older retained version', async () => {
+  const file = api.state!.entries[1].files[0];
+  file.currentVersionNumber = 3;
+  file.versions = [
+    { number: 1, sha256: file.sha256!, createdAt: 1, author: '', comment: '' },
+    {
+      number: 2,
+      sha256: 'b'.repeat(64),
+      createdAt: 2,
+      author: '',
+      comment: '',
+    },
+  ];
+  await page.viewport(1100, 850);
+  fixture(420);
+  fireEvent.click(
+    await screen.findByRole('button', {
+      name: /Étude et validation 1 document/,
+    }),
+  );
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Historique de notes.md' }),
+  );
+  expect(await screen.findByText('V3 · Version actuelle')).toBeVisible();
+  expect(screen.getByText('V1')).toBeVisible();
+  expect(screen.queryByText('V1 · Version actuelle')).toBeNull();
+});
