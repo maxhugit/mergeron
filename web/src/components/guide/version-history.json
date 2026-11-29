@@ -1,5 +1,25 @@
 [
   {
+    "tag": "v0.8.13",
+    "date": "2026-11-29",
+    "highlights": {
+      "fr": [
+        "Documents affiche une liste unique de dossiers et livrables, avec un choix de stockage local ou Git par entrée.",
+        "Chaque agent utilise automatiquement son unique copie Git et consulte son propre état, indépendamment des autres agents. Les fichiers sont modifiés directement, sans synchronisation miroir.",
+        "Les transferts local/Git conservent documents, versions, étiquettes et liens de tâches. Les collisions et les modifications concurrentes empêchent une bascule non vérifiée.",
+        "Les documents existants restent dans la même liste ; leurs originaux et historiques sont conservés. L’historique permet de télécharger une version ou de la restaurer comme nouvelle version.",
+        "Les publications d’agents utilisent le stockage actif et conservent l’auteur et le commentaire de version. Les anciens réglages de synchronisation ont été retirés."
+      ],
+      "en": [
+        "Documents shows folders and deliverables in one inventory with local or Git storage selected per entry.",
+        "Each agent automatically uses its single Git copy and sees its own state independently. Files are edited directly without mirrored synchronization.",
+        "Local/Git transfers preserve documents, versions, labels and task links. Collisions and concurrent changes block an unverified switch.",
+        "Existing documents remain in the same inventory with original files and history preserved. History supports downloading or restoring a version as a new version.",
+        "Agent publications use active storage and retain version authors and comments. Former synchronization settings have been removed."
+      ]
+    }
+  },
+  {
     "tag": "v0.8.12",
     "date": "2026-11-29",
     "highlights": {

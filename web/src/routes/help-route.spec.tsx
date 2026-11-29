@@ -8,6 +8,7 @@ import {
   within,
 } from '@testing-library/react';
 import { HelpRoute } from './help-route';
+import versions from '@/components/guide/version-history.json';
 import i18n from '@/i18n';
 beforeEach(async () => {
   window.history.replaceState(null, '', '/help');
@@ -25,7 +26,7 @@ it('opens and translates the published version timeline without changing its sta
     name: 'Published release timeline',
   });
   expect(within(timeline).getAllByRole('heading')[0]).toHaveTextContent(
-    'v0.8.12',
+    versions[0].tag,
   );
   expect(
     within(timeline).getByRole('heading', { name: 'v0.1.0' }),
