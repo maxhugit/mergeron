@@ -464,6 +464,7 @@ export class DocumentPublicationService implements OnModuleDestroy {
           file,
           request!.expectedVersion,
           request!.documentId,
+          request!.comment,
         );
         if (direct)
           return {

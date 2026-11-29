@@ -421,12 +421,19 @@ it('publishes an agent draft directly in its Git copy with version history', asy
         readLegacyId(),
         'a',
         join(stage, 'notes.md'),
+        undefined,
+        undefined,
+        'Direct publication comment',
       ),
   );
   function readLegacyId() {
     return database.db.select().from(schema.projectDeliverables).all()[0].id;
   }
   expect(result?.version).toBe(3);
+  expect((await read()).entries[0].files[0].versions.at(-1)).toMatchObject({
+    author: 'Agent A',
+    comment: 'Direct publication comment',
+  });
   expect(await readFile(result!.path, 'utf8')).toBe('published by A');
   expect((await read('b')).entries[0].available).toBe(false);
 });

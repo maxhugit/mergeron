@@ -76,6 +76,7 @@ export const documentLibraryCommandSchema = scopeSchema
     labels: z.array(z.string()).optional(),
     fileLabels: z.record(z.string(), z.array(z.string())).optional(),
     fileName: z.string().optional(),
+    comment: z.string().max(4000).optional(),
     content: z
       .string()
       .max(28 * 1024 * 1024)
@@ -539,6 +540,7 @@ export class DocumentLibraryService {
                 bytes,
                 command.expectedHash,
                 currentAccess()?.identity.name ?? '',
+                command.comment ?? '',
               );
               if (!entry.files.some((file) => file.name === name))
                 entry.files.push({ name, labels: [] });

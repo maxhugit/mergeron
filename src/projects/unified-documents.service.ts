@@ -1133,6 +1133,7 @@ export class UnifiedDocumentsService implements OnModuleInit {
     source: string,
     expectedVersion?: unknown,
     documentId?: string,
+    comment = '',
   ) {
     const context = await this.context(projectId, { agentThreadId: threadId });
     const item = this.deliverables.get(projectId, boardId, deliverableId);
@@ -1187,6 +1188,7 @@ export class UnifiedDocumentsService implements OnModuleInit {
       fileName: oldDocument?.name ?? name,
       expectedHash: current?.sha256 ?? null,
       content: bytes.toString('base64'),
+      comment,
     });
     const file = saved.entries
       .find((entry) => entry.id === id)!

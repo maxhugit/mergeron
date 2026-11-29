@@ -51,6 +51,7 @@ export type DocumentLibraryWriteData = {
             [key: string]: Array<string>;
         };
         fileName?: string;
+        comment?: string;
         content?: string;
         expectedHash?: string | null;
         boardId?: string;
