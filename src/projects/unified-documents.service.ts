@@ -1099,6 +1099,23 @@ export class UnifiedDocumentsService implements OnModuleInit {
         versions.unshift(...retained);
       }
     }
+    if (file.sha256 && versions.at(-1)?.metadata.sha256 !== file.sha256) {
+      const bytes = await this.bytes(context, entry, file);
+      if (digest(bytes) !== file.sha256)
+        throw new ConflictException('DOCUMENT_LIBRARY_CHANGED');
+      versions.push({
+        metadata: {
+          id: digest(JSON.stringify([file.name, file.sha256, 'observed'])),
+          number: file.currentVersionNumber,
+          sha256: file.sha256,
+          size: bytes.length,
+          createdAt: 0,
+          author: '',
+          comment: '',
+        },
+        bytes,
+      });
+    }
     for (const version of versions)
       if (digest(version.bytes) !== version.metadata.sha256)
         throw new ConflictException('DOCUMENT_VERSION_CHANGED');

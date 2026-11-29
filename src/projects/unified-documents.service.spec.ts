@@ -435,3 +435,29 @@ it('rejects symlinks in legacy folders instead of reading outside their workspac
   await symlink('/etc', join(root, 'dossiers', 'Unsafe', 'external'));
   await expect(read()).rejects.toThrow('UNSAFE_LINK');
 });
+
+it('exposes an external edit as the current version without losing retained versions', async () => {
+  const entry = await create('git');
+  await save(entry.id, 'retained');
+  const first = (await read()).entries[0].files[0];
+  await writeFile(first.path, 'external edit');
+  const current = (await read()).entries[0].files[0];
+  expect(current.currentVersionNumber).toBe(2);
+  expect(
+    await service.history('p', { agentThreadId: 'a' }, entry.id, 'notes.md'),
+  ).toEqual(
+    expect.arrayContaining([digest('retained'), digest('external edit')]),
+  );
+  const downloaded = await service.history(
+    'p',
+    { agentThreadId: 'a' },
+    entry.id,
+    'notes.md',
+    digest('external edit'),
+  );
+  expect(downloaded).toMatchObject({
+    content: Buffer.from('external edit').toString('base64'),
+  });
+  await save(entry.id, 'third');
+  expect((await read()).entries[0].files[0].versions).toHaveLength(3);
+});
