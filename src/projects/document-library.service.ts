@@ -8,6 +8,8 @@ import {
 } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
 import { readFile, realpath, readdir } from 'node:fs/promises';
+import { join } from 'node:path';
+
 import { z } from 'zod';
 import { DRIZZLE_DB, type AppDatabase } from '../database/database.constants';
 import {
@@ -40,7 +42,10 @@ import { DocumentOrganizationService } from '../deliverables/document-organizati
 import { WorkspaceCopiesService } from './workspace-copies.service';
 import { WorkspaceGitService } from './workspace-git.service';
 import { workAgentId } from './git-copy-ownership';
-import { GitMutationGateService } from '../threads/git-mutation-gate.service';
+import {
+  GitMutationGateService,
+  type AgentGitScope,
+} from '../threads/git-mutation-gate.service';
 import { projectSystemPath } from './workspace-structure';
 
 const scopeSchema = z.object({
@@ -71,6 +76,7 @@ export const documentLibraryCommandSchema = scopeSchema
     labels: z.array(z.string()).optional(),
     fileLabels: z.record(z.string(), z.array(z.string())).optional(),
     fileName: z.string().optional(),
+    comment: z.string().max(4000).optional(),
     content: z
       .string()
       .max(28 * 1024 * 1024)
@@ -126,6 +132,7 @@ export class DocumentLibraryService {
           copy.sourceEnabled &&
           copy.state === 'ready',
       );
+    if (copies.length > 1) throw new ConflictException('GIT_AGENT_COPY_EXISTS');
     const selected = scope.copyId
       ? copies.find((copy) => copy.id === scope.copyId)
       : null;
@@ -181,8 +188,6 @@ export class DocumentLibraryService {
       )
         continue;
       const item = this.deliverables.get(projectId, board.id, localId);
-      if (item.confidentiality === 'restricted')
-        throw new ForbiddenException('DOCUMENT_LIBRARY_RESTRICTED');
       return {
         boardId: board.id,
         id: item.id,
@@ -193,6 +198,25 @@ export class DocumentLibraryService {
     }
     return null;
   }
+  private mutateScope<T>(operation: () => Promise<T>, scope: AgentGitScope) {
+    const thread = currentAccess()?.localAgentThreadId;
+    return thread
+      ? this.gate.mutateFromAgent(thread, operation, scope)
+      : this.gate.mutate(operation, scope);
+  }
+  readableEntry(projectId: string, entryId: string) {
+    try {
+      this.business(projectId, entryId);
+      return true;
+    } catch (error) {
+      if (
+        error instanceof NotFoundException ||
+        error instanceof ForbiddenException
+      )
+        return false;
+      throw error;
+    }
+  }
   async read(projectId: string, input: unknown) {
     const context = await this.store(projectId, input);
     const { library, revision } = await context.store.read();
@@ -200,6 +224,7 @@ export class DocumentLibraryService {
       business: ReturnType<DocumentLibraryService['business']>;
     })[] = [];
     for (const entry of library.entries) {
+      if (!this.readableEntry(projectId, entry.id)) continue;
       const inspected = {
         ...(await context.store.inspect(library, entry)),
         business: this.business(projectId, entry.id),
@@ -273,7 +298,15 @@ export class DocumentLibraryService {
         throw error;
       },
     );
-    return hashes.filter((hash) => /^[a-f0-9]{64}$/.test(hash));
+    const entry = library.entries.find((entry) => entry.id === entryId)!;
+    return [
+      ...new Set([
+        ...hashes.filter((hash) => /^[a-f0-9]{64}$/.test(hash)),
+        ...(entry.files.find((file) => file.name === name)?.versions ?? []).map(
+          (version) => version.sha256,
+        ),
+      ]),
+    ];
   }
   async historicalFile(
     projectId: string,
@@ -287,10 +320,15 @@ export class DocumentLibraryService {
     const context = await this.store(projectId, input);
     const { library } = await context.store.read();
     context.store.filePath(library, entryId, name);
-    const bytes = await readGitFile(
-      this.archive(context),
-      `document-history/${digest(context.root)}/${entryId}/${digest(name)}/${hash}`,
-    );
+    const bytes =
+      (await readGitFile(
+        context.root,
+        context.store.versionPath(library, entryId, name, hash),
+      )) ??
+      (await readGitFile(
+        this.archive(context),
+        `document-history/${digest(context.root)}/${entryId}/${digest(name)}/${hash}`,
+      ));
     if (!bytes || digest(bytes) !== hash)
       throw new NotFoundException('Document revision not found');
     return { name, sha256: hash, content: bytes.toString('base64') };
@@ -309,7 +347,7 @@ export class DocumentLibraryService {
       throw new ConflictException('DOCUMENT_LIBRARY_BUSY');
     this.writes.add(key);
     try {
-      await this.gate.mutate(
+      await this.mutateScope(
         async () => {
           const { library, revision } = await context.store.read();
           context.store.assertRevision(revision, command.revision);
@@ -432,6 +470,7 @@ export class DocumentLibraryService {
                     await context.store.inspect(library, entry)
                   ).files.map((file) => ({
                     name: file.name,
+                    versions: file.versions,
                     labels: command.fileLabels?.[file.name] ?? file.labels,
                   })),
                 }),
@@ -494,12 +533,14 @@ export class DocumentLibraryService {
                 if (!(await readGitFile(archive, backup)))
                   await writeGitFile(archive, backup, before, null);
               }
-              await context.store.write(
+              await context.store.writeVersion(
                 library,
                 entry.id,
                 name,
                 bytes,
                 command.expectedHash,
+                currentAccess()?.identity.name ?? '',
+                command.comment ?? '',
               );
               if (!entry.files.some((file) => file.name === name))
                 entry.files.push({ name, labels: [] });
@@ -507,7 +548,14 @@ export class DocumentLibraryService {
           }
           await context.store.save(library, revision);
         },
-        { copyPath: context.root },
+        {
+          copyPath: context.selected
+            ? context.root
+            : join(
+                context.root,
+                (await context.store.read()).library.directory,
+              ),
+        },
       );
       return this.read(projectId, command);
     } catch (error) {
@@ -566,9 +614,36 @@ export class DocumentLibraryService {
       if (existing && digest(existing) !== digest(bytes))
         throw new ConflictException('DOCUMENT_IMPORT_COLLISION');
       if (!existing) await store.write(library, entryId, name, bytes, null);
+      const versions = [] as NonNullable<
+        import('../deliverables/document-library').DocumentEntry['files'][number]['versions']
+      >;
+      for (const previous of [...document.versions].sort(
+        (a, b) => a.number - b.number,
+      )) {
+        const source = await this.deliverables.documentVersionFile(
+          projectId,
+          boardId,
+          id,
+          document.id,
+          previous.id,
+        );
+        const data = await readFile(source.path);
+        if (digest(data) !== previous.sha256)
+          throw new ConflictException('DOCUMENT_VERSION_CHANGED');
+        await store.retainVersion(library, entryId, name, data);
+        versions.push({
+          number: previous.number,
+          sha256: previous.sha256,
+          size: data.length,
+          createdAt: previous.createdAt,
+          author: previous.authorName,
+          comment: previous.comment,
+        });
+      }
       const labels = organization.assignments[document.id] ?? [];
       entry.files.push({
         name,
+        versions,
         labels: organization.labels
           .filter((label) => labels.includes(label.id))
           .map((label) => label.name),

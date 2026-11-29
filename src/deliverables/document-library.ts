@@ -42,7 +42,29 @@ export const libraryEntry = z
     files: z
       .array(
         z
-          .object({ name: libraryFileName, labels: z.array(label).max(10) })
+          .object({
+            name: libraryFileName,
+            labels: z.array(label).max(10),
+            versions: z
+              .array(
+                z
+                  .object({
+                    id: z
+                      .string()
+                      .regex(/^[a-zA-Z0-9_-]{1,100}$/)
+                      .optional(),
+                    number: z.number().int().positive(),
+                    sha256: z.string().regex(/^[a-f0-9]{64}$/),
+                    size: z.number().int().nonnegative(),
+                    createdAt: z.number().int(),
+                    author: z.string().max(160).default(''),
+                    comment: z.string().max(4000).default(''),
+                  })
+                  .strict(),
+              )
+              .max(10000)
+              .optional(),
+          })
           .strict(),
       )
       .max(500),
@@ -122,6 +144,8 @@ export class DocumentLibraryStore {
   async save(library: DocumentLibrary, revision: string | null) {
     const checked = librarySchema.parse(library);
     const bytes = Buffer.from(JSON.stringify(checked, null, 2) + '\n');
+    if (bytes.length > 2 * 1024 * 1024)
+      throw new BadRequestException('DOCUMENT_LIBRARY_METADATA_TOO_LARGE');
     await writeGitFile(this.root, libraryIndex, bytes, revision);
     return digest(bytes);
   }
@@ -162,6 +186,8 @@ export class DocumentLibraryStore {
       sha256: string | null;
       size: number;
       path: string;
+      versions: NonNullable<DocumentEntry['files'][number]['versions']>;
+      currentVersionNumber: number;
     }[] = [];
     for (const name of names) {
       const relative = this.filePath(library, entry.id, name);
@@ -198,6 +224,15 @@ export class DocumentLibraryStore {
         sha256: cached?.sha256 ?? null,
         size: cached?.size ?? 0,
         path: location,
+        versions:
+          entry.files.find((file) => file.name === name)?.versions ?? [],
+        currentVersionNumber:
+          (entry.files.find((file) => file.name === name)?.versions?.at(-1)
+            ?.number ?? 0) +
+          (entry.files.find((file) => file.name === name)?.versions?.at(-1)
+            ?.sha256 === cached?.sha256
+            ? 0
+            : 1),
       });
     }
     const hash = digest(
@@ -222,7 +257,7 @@ export class DocumentLibraryStore {
               ? 'approved'
               : 'outdated',
       nestedDirectories: children
-        .filter((child) => child.isDirectory())
+        .filter((child) => child.isDirectory() && !child.name.startsWith('.'))
         .map((child) => child.name),
     };
   }
@@ -237,6 +272,82 @@ export class DocumentLibraryStore {
     await writeGitFile(this.root, relative, bytes, expectedHash);
     this.hashes.delete(relative);
     return digest(bytes);
+  }
+  versionPath(
+    library: DocumentLibrary,
+    entryId: string,
+    name: string,
+    hash: string,
+  ) {
+    if (!/^[a-f0-9]{64}$/.test(hash))
+      throw new BadRequestException('Invalid version hash');
+    this.filePath(library, entryId, name);
+    return `${library.directory}/${entryId}/.versions/${digest(name)}/${hash}`;
+  }
+  async retainVersion(
+    library: DocumentLibrary,
+    entryId: string,
+    name: string,
+    bytes: Buffer,
+  ) {
+    const relative = this.versionPath(library, entryId, name, digest(bytes));
+    const existing = await readGitFile(this.root, relative);
+    if (existing && digest(existing) !== digest(bytes))
+      throw new ConflictException('DOCUMENT_VERSION_CHANGED');
+    if (!existing) await writeGitFile(this.root, relative, bytes, null);
+  }
+  async writeVersion(
+    library: DocumentLibrary,
+    entryId: string,
+    name: string,
+    bytes: Buffer,
+    expected: string | null,
+    author = '',
+    comment = '',
+  ) {
+    const entry = library.entries.find((entry) => entry.id === entryId);
+    if (!entry) throw new NotFoundException('Document entry not found');
+    let file = entry.files.find((file) => file.name === name);
+    const before = await readGitFile(
+      this.root,
+      this.filePath(library, entryId, name),
+    );
+    if ((before ? digest(before) : null) !== expected)
+      throw new ConflictException('DOCUMENT_LIBRARY_CHANGED');
+    if (!file) {
+      file = { name, labels: [], versions: [] };
+      entry.files.push(file);
+    }
+    file.versions ??= [];
+    if (before && file.versions.at(-1)?.sha256 !== digest(before)) {
+      await this.retainVersion(library, entryId, name, before);
+      file.versions.push({
+        id: randomUUID(),
+        number: (file.versions.at(-1)?.number ?? 0) + 1,
+        sha256: digest(before),
+        size: before.length,
+        createdAt: Date.now(),
+        author: '',
+        comment: '',
+      });
+    }
+    await this.retainVersion(library, entryId, name, bytes);
+    file.versions.push({
+      id: randomUUID(),
+      number: (file.versions.at(-1)?.number ?? 0) + 1,
+      sha256: digest(bytes),
+      size: bytes.length,
+      createdAt: Date.now(),
+      author,
+      comment,
+    });
+    if (
+      Buffer.byteLength(JSON.stringify(librarySchema.parse(library))) >
+      2 * 1024 * 1024
+    )
+      throw new BadRequestException('DOCUMENT_LIBRARY_METADATA_TOO_LARGE');
+    await this.write(library, entryId, name, bytes, expected);
+    return file;
   }
   add(
     library: DocumentLibrary,

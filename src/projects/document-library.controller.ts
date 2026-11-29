@@ -11,13 +11,13 @@ import { ApiBody, ApiOkResponse, ApiQuery } from '@nestjs/swagger';
 import { z } from 'zod';
 import type { SchemaObject } from '@nestjs/swagger';
 import {
-  DocumentLibraryService,
-  documentLibraryCommandSchema,
-} from './document-library.service';
+  UnifiedDocumentsService,
+  unifiedDocumentCommandSchema,
+} from './unified-documents.service';
 
 @Controller('projects/:projectId/documents')
 export class DocumentLibraryController {
-  constructor(private readonly service: DocumentLibraryService) {}
+  constructor(private readonly service: UnifiedDocumentsService) {}
   @Get()
   @ApiQuery({ name: 'agentThreadId', required: true, type: String })
   @ApiQuery({ name: 'copyId', required: false, type: String })
@@ -61,7 +61,7 @@ export class DocumentLibraryController {
   }
   @Post()
   @ApiBody({
-    schema: z.toJSONSchema(documentLibraryCommandSchema, {
+    schema: z.toJSONSchema(unifiedDocumentCommandSchema, {
       target: 'openapi-3.0',
     }) as SchemaObject,
   })
@@ -95,8 +95,6 @@ export class DocumentLibraryController {
     @Query('hash') hash?: string,
   ) {
     const scope = { agentThreadId, copyId: copyId ?? null };
-    return hash
-      ? this.service.historicalFile(project, scope, entry, name, hash)
-      : this.service.history(project, scope, entry, name);
+    return this.service.history(project, scope, entry, name, hash);
   }
 }

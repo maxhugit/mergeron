@@ -4,7 +4,6 @@ import {
 } from '@/hooks/use-project-explorer-tab';
 import { ExplorerTasks } from './explorer-tasks';
 import { ExplorerDocuments } from './explorer-documents';
-import { ExplorerDeliverables } from './explorer-deliverables';
 /** Right-hand explorer with a divider preview: dragging never reflows the transcript. */
 import {
   useCallback,
@@ -156,14 +155,9 @@ export function WorkspaceTree({
   }, [agentThreadId, project, setView]);
   const [sourceStore] = useState(createFilesStore);
   const aliases = useDeliverableDirectoryAliases(project);
-  const [folderConnectionId, setFolderConnectionId] = useState<string | null>(
-    null,
-  );
   const folderConnections =
     project?.workspaces.filter((w) => !w.sourceResourceId) ?? [];
-  const folderConnection =
-    folderConnections.find((w) => w.id === folderConnectionId) ??
-    folderConnections.find((w) => w.primary);
+  const folderConnection = folderConnections.find((w) => w.primary);
   const projectRoot =
     project?.workspaces.find((w) => w.primary)?.path ??
     project?.workspacePath ??
@@ -236,47 +230,6 @@ export function WorkspaceTree({
       cancelled = true;
     };
   }, [cwd, adoptedCwd, browserStore, project?.id, foldersRoot, hasProject]);
-  const legacyFolders = project ? (
-    <>
-      <div className="shrink-0 border-b p-2">
-        {folderConnections.length > 1 && (
-          <select
-            className="w-full rounded border bg-background p-1 text-xs"
-            aria-label={tw('explorerFolders')}
-            value={folderConnection?.id ?? ''}
-            onChange={(event) => {
-              setFolderConnectionId(event.target.value);
-              const next = folderConnections.find(
-                (w) => w.id === event.target.value,
-              )!;
-              browserStore
-                .getState()
-                .setRootDir(
-                  next.primary ? projectRoot + '/dossiers' : next.path,
-                );
-            }}
-          >
-            {folderConnections.map((connection) => (
-              <option key={connection.id} value={connection.id}>
-                {connection.primary ? tw('explorerFolders') : connection.name}
-              </option>
-            ))}
-          </select>
-        )}
-      </div>
-      <FileTree
-        agentThreadId={agentThreadId}
-        personId={session.data?.personId}
-        project={project}
-        workspaceRoot={{ path: foldersRoot, name: tw('explorerFolders') }}
-        onReferenceDirectory={onActiveWorkspaceChange}
-        onFileClick={(path) => {
-          onFile(path);
-          onMobileClose();
-        }}
-      />
-    </>
-  ) : null;
   const contents = (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex h-11 shrink-0 items-center border-b px-3 text-xs font-medium">
@@ -403,19 +356,8 @@ export function WorkspaceTree({
             project={project}
             agentThreadId={agentThreadId}
             onFile={onFile}
-            legacyFolders={legacyFolders}
-            legacyDeliverables={
-              <ExplorerDeliverables
-                preferredGitResourceId={gitResourceId}
-                project={project}
-                agentThreadId={agentThreadId}
-                pending={activeWorkspacePending}
-                onReference={onActiveWorkspaceChange}
-                onFile={onFile}
-                revealPath={revealDeliverable}
-                revealRequestId={workReveal.deliverables}
-              />
-            }
+            revealPath={revealDeliverable}
+            revealRequestId={workReveal.deliverables}
           />
         ) : view === 'tasks' ? (
           <ExplorerTasks

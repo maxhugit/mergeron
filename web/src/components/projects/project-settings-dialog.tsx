@@ -1,11 +1,6 @@
 import { useId, useMemo, useState } from 'react';
 import { ProjectLocationsPanel } from './project-locations-panel';
 import { WorkspaceTransfers } from '@/components/chat/sidebar/workspace-transfers';
-const GitDeliverablesSettings = lazy(() =>
-  import('./git-deliverables-settings').then((m) => ({
-    default: m.GitDeliverablesSettings,
-  })),
-);
 import { ProjectBrowserSettings } from './project-browser-settings';
 import { lazy, Suspense } from 'react';
 const ProjectPreviewSettings = lazy(() =>
@@ -256,7 +251,6 @@ export function ProjectSettingsPanel({
           { id: 'external', label: 'externalResources' },
           { id: 'local', label: 'projectLocationsTab' },
           { id: 'transfers', label: 'workspaceTransfers' },
-          { id: 'git-deliverables', label: 'gitDeliverablesTitle' },
         ]}
       />
     ) : undefined;
@@ -388,11 +382,6 @@ export function ProjectSettingsPanel({
 
         {section === 'workspaces' && (
           <section className="space-y-3">
-            {workspaceTab === 'git-deliverables' && (
-              <Suspense fallback={<p>{t('loading')}</p>}>
-                <GitDeliverablesSettings projectId={project.id} />
-              </Suspense>
-            )}
             <div hidden={workspaceTab !== 'local'}>
               <ProjectLocationsPanel
                 project={project}

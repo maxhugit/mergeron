@@ -491,8 +491,10 @@ for (const width of [320, 390, 1100])
       label('externalResources'),
       label('projectLocationsTab'),
       label('workspaceTransfers'),
-      label('gitDeliverablesTitle'),
     ]);
+    expect(
+      screen.queryByRole('tab', { name: label('gitDeliverablesTitle') }),
+    ).toBeNull();
     await tab('projectLocationsTab');
     await expect
       .element(page.getByText('/workspaces/secondary', { exact: true }))

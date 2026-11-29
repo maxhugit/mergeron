@@ -1,3 +1,4 @@
+import { UnifiedDocumentsService } from './unified-documents.service';
 import { DocumentLibraryController } from './document-library.controller';
 import { DocumentLibraryService } from './document-library.service';
 import { SettingsModule } from '../settings/settings.module';
@@ -37,8 +38,6 @@ import { ProjectConnectionsController } from './project-connections.controller';
 import { ProjectLocationTransfersController } from './project-location-transfers.controller';
 import { ProjectConnectionToolsService } from './project-connection-tools.service';
 import { ProjectRemoteToolsService } from './project-remote-tools.service';
-import { GitDeliverablesController } from './git-deliverables.controller';
-import { GitDeliverablesService } from './git-deliverables.service';
 
 @Module({
   imports: [
@@ -54,7 +53,6 @@ import { GitDeliverablesService } from './git-deliverables.service';
   ],
   controllers: [
     DocumentLibraryController,
-    GitDeliverablesController,
     ProjectIntegrityController,
     DocumentOrganizationController,
     ProjectLocationsController,
@@ -69,7 +67,11 @@ import { GitDeliverablesService } from './git-deliverables.service';
   ],
   providers: [
     DocumentLibraryService,
-    GitDeliverablesService,
+    UnifiedDocumentsService,
+    {
+      provide: 'PROJECT_DOCUMENT_STORAGE',
+      useExisting: UnifiedDocumentsService,
+    },
     ProjectTaskRuntimeService,
     ProjectAgentLaunchService,
 
@@ -94,6 +96,7 @@ import { GitDeliverablesService } from './git-deliverables.service';
     WorkspaceTransfersService,
   ],
   exports: [
+    'PROJECT_DOCUMENT_STORAGE',
     ProjectsService,
     WorkspaceResourcesService,
     WorkspaceCopiesService,

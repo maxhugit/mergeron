@@ -46,8 +46,12 @@ vi.mock('./explorer-tasks', () => ({
     <div data-testid="task-inventory">{revealTaskId}</div>
   ),
 }));
-vi.mock('./explorer-deliverables', () => ({
-  ExplorerDeliverables: () => <div>Deliverables inventory</div>,
+vi.mock('./explorer-documents', () => ({
+  ExplorerDocuments: ({ agentThreadId }: { agentThreadId?: string }) => (
+    <div data-testid="document-inventory">
+      Unified documents {agentThreadId}
+    </div>
+  ),
 }));
 vi.mock('./system-workspace-tree', () => ({
   SystemWorkspaceTree: ({ root }: { root: string }) => (
@@ -182,10 +186,8 @@ describe('explorer readiness gate', () => {
           onFile={() => undefined}
         />,
       );
-      await screen.findByTestId('file-tree');
-      expect(screen.getByTestId('file-tree')).toHaveTextContent(
-        '/workspaces/main/dossiers',
-      );
+      await screen.findByTestId('document-inventory');
+      expect(screen.queryByTestId('file-tree')).toBeNull();
       expect(screen.getByTitle(cwd)).toBeInTheDocument();
       expect(typeof primaryActive).toBe('boolean');
     },
@@ -313,23 +315,20 @@ describe('project explorer views', () => {
           onActiveWorkspaceChange={onActive}
         />,
       );
-      expect(await screen.findByTestId('file-tree')).toHaveAttribute(
-        'data-bound-root',
-        '/workspaces/main/dossiers',
+      expect(await screen.findByTestId('document-inventory')).toHaveTextContent(
+        'Unified documents',
       );
-      fireEvent.click(screen.getByRole('tab', { name: 'Documents' }));
-      expect(screen.getByText('Deliverables inventory')).toBeInTheDocument();
+      expect(screen.queryByRole('combobox', { name: 'Folders' })).toBeNull();
+      expect(screen.queryByText('Existing folders')).toBeNull();
       fireEvent.click(screen.getByRole('tab', { name: 'Sources' }));
-      expect(screen.queryByTestId('file-tree')).toBeNull();
+      expect(screen.queryByTestId('document-inventory')).toBeNull();
       expect(
         screen.getByRole('button', { name: 'Git fixture' }),
       ).toBeInTheDocument();
       fireEvent.click(screen.getByRole('tab', { name: 'Documents' }));
-      fireEvent.click(screen.getByText('Existing folders'));
-      fireEvent.change(screen.getByRole('combobox', { name: 'Folders' }), {
-        target: { value: 'docs' },
-      });
-      expect(screen.getByTestId('file-tree')).toHaveTextContent('/docs');
+      expect(
+        await screen.findByTestId('document-inventory'),
+      ).toBeInTheDocument();
       expect(onActive).not.toHaveBeenCalled();
       expect(screen.queryByRole('button', { name: 'System space' })).toBeNull();
     },
@@ -387,7 +386,7 @@ describe('return to the primary agent reference', () => {
         />
       );
       const view = render(ui(cwd));
-      await screen.findByTestId('file-tree');
+      await screen.findByTestId('document-inventory');
       fireEvent.click(
         screen.getByRole('button', {
           name: 'Return to the primary agent reference',

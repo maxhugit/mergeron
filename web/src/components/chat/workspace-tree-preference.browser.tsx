@@ -47,6 +47,7 @@ vi.mock('@/lib/platform-session', () => ({
   },
 }));
 vi.mock('@/lib/document-library-api', () => ({
+  libraryHistory: vi.fn(),
   readLibraryFile: vi.fn(),
   writeLibrary: vi.fn(),
   readLibrary: () =>

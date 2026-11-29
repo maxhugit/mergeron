@@ -764,5 +764,22 @@
   "documentsValidationApproved": "Contenu vérifié",
   "documentsValidationPending": "À vérifier",
   "documentsValidationOutdated": "Vérification à renouveler",
-  "documentsValidationNotRequired": "Sans objectif de validation"
+  "documentsValidationNotRequired": "Sans objectif de validation",
+  "documentsNoAgentCopy": "Git déclaré · aucune copie affectée à cet agent",
+  "documentsLocalOnly": "Stockage local du projet",
+  "documentsEmpty": "Aucun dossier ou livrable pour le moment.",
+  "documentsInGit": "Dans la copie Git de cet agent",
+  "documentsInLocal": "Stockage local Mergeron",
+  "documentsMoveLocal": "Passer en stockage local",
+  "documentsMoveGit": "Gérer dans Git",
+  "documentsMissingInCopy": "Cette entrée est absente de votre copie Git. Récupérez les changements dans Sources ou ajoutez un premier fichier dans cette copie. Les fichiers des autres agents ne sont pas repris automatiquement.",
+  "documentsStorage": "Stockage de cette entrée",
+  "documentsTransferDescription": "Changer le stockage déplace la référence de cette entrée. L’affichage reste identique.",
+  "documentsTransferHistory": "Les fichiers, toutes leurs versions, les étiquettes et les liens de tâches sont conservés. Une destination différente ou une modification concurrente bloque le transfert.",
+  "documentsUnifiedDescription": "Dossiers et livrables sont réunis ici. Le stockage se choisit pour chaque entrée ; Git utilise uniquement la copie de cet agent.",
+  "documentsTransferConfirm": "Transférer et appliquer",
+  "documentsFileHistory": "Historique de {{name}}",
+  "documentsHistoryDescription": "Un document dans la liste, plusieurs versions conservées. Restaurer crée une nouvelle version.",
+  "documentsCurrentVersion": "Version actuelle",
+  "documentsDownloadVersion": "Télécharger la version"
 }

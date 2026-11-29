@@ -1340,23 +1340,29 @@
         ],
         "sections": [
           {
-            "title": "Choisir et activer",
+            "title": "Une seule liste",
             "paragraphs": [
-              "Dans Documents, choisissez l’espace local ou la copie Git propre à cet agent. Activez la bibliothèque dans un répertoire vide. Un manifeste existant est reconnu automatiquement. Le dossier de travail de l’agent ne change pas."
+              "Documents regroupe dossiers et livrables, quel que soit leur emplacement. Les étiquettes organisent les fichiers sans sous-dossiers. Un livrable ajoute objectif, vérification et liens de tâches."
             ]
           },
           {
-            "title": "Organiser et vérifier",
+            "title": "Choisir le stockage par entrée",
             "paragraphs": [
-              "Créez un dossier pour partager des informations, ou un livrable avec objectif et tâche principale. Les étiquettes regroupent les fichiers sans créer de sous-dossiers. Les modifications sont écrites directement dans la copie ; commit et push restent explicites. Une vérification devient obsolète dès que son contenu ou son objectif change."
+              "À la création ou dans le menu de chaque entrée, choisissez local ou Git. Sans Git, le stockage reste local. Chaque agent utilise automatiquement son unique copie Git et voit son propre état, même différent des autres agents. Une entrée absente de sa copie est signalée sans recopier les fichiers d’un autre agent."
             ]
           },
           {
-            "title": "Conserver l’existant",
+            "title": "Écrire et conserver les versions",
             "paragraphs": [
-              "La section Documents existants et historique conserve les dossiers, documents, anciennes versions et liens de tâches. La reprise d’un livrable copie ses versions courantes sans supprimer les originaux. Une collision différente bloque la reprise ; les livrables confidentiels nécessitent un traitement distinct. Les anciennes options restent disponibles pendant cette transition."
+              "Les changements écrivent directement dans le stockage actif, sans synchronisation. L’interface affiche un seul document ; ses anciennes versions sont conservées dans des fichiers distincts. Ouvrez Historique pour télécharger ou restaurer une version. Commit et push restent explicites."
+            ]
+          },
+          {
+            "title": "Changer de stockage",
+            "paragraphs": [
+              "Le transfert local/Git conserve fichiers, versions, étiquettes et liens de tâches. La référence ne bascule qu’après vérification. Les documents antérieurs apparaissent dans la même liste ; les originaux sont conservés. Une collision ou un changement concurrent bloque le transfert."
             ],
-            "warning": "La reprise conserve les originaux. Un fichier différent bloque l’opération ; commit et push ne sont jamais automatiques."
+            "warning": "Les livrables confidentiels ne peuvent pas être transférés dans Git par cette commande."
           }
         ],
         "related": [
@@ -1593,76 +1599,62 @@
       },
       {
         "id": "deliverable-git",
-        "title": "Conserver et reconnaître les livrables dans Git",
-        "summary": "Activer le mode optionnel, examiner les transferts et garder les versions.",
+        "title": "Gérer les documents dans Git",
+        "summary": "Choisir le stockage par dossier ou livrable, sans synchronisation.",
         "keywords": [
           "Git",
-          "livrable.json",
-          "import",
-          "versions",
-          "conflits"
+          "documents",
+          "versions"
         ],
         "sections": [
           {
-            "title": "Activer après prévisualisation",
+            "title": "Documents unifiés",
             "paragraphs": [
-              "Dans les paramètres du projet, ouvrez Emplacements et connexions puis Livrables Git. Le gestionnaire unique est utilisé automatiquement. Activez le mode du projet et enregistrez le dossier cible : l’export des documents déjà présents est alors programmé, sans attendre une nouvelle modification. Le mode peut être enregistré sans copie Git. Les modifications restent enregistrées dans Mergeron ; leur export attend une copie propre à l’agent, prête en écriture. Examinez les imports depuis la copie concernée avant de les confirmer. Aucun commit ou push n’est automatique.",
-              "À l’ouverture d’un dépôt, les fichiers livrable.json permettent de reconnaître les livrables. Le bandeau Examiner les livrables Git ouvre la proposition d’import. Pour un dépôt sans manifestes, vous pouvez proposer la conversion des sous-dossiers contenant des fichiers directs. Les nouveaux dossiers portent un nom lisible ; le manifeste conserve le titre exact et une identité portable distincte des clés locales. Les anciens dossiers restent reconnus. L’option Proposer des noms de dossiers lisibles prévisualise leur déplacement avant confirmation."
+              "Dans Documents, dossiers et livrables apparaissent dans une seule liste. Choisissez local ou Git dans le menu de chaque entrée. Git utilise automatiquement l’unique copie de cet agent. Les écritures sont directes ; les anciens réglages de synchronisation et d’export ne sont plus utilisés."
             ]
           },
           {
-            "title": "Conserver les versions et résoudre les conflits",
+            "title": "Transférer et conserver les versions",
             "paragraphs": [
-              "Chaque import de contenu crée une version Mergeron. Les exports utilisent les versions enregistrées. Un changement concurrent bloque le transfert sans effacer l’autre exemplaire. Supprimer explicitement un document dans Mergeron retire le fichier Git inchangé et son entrée du manifeste ; les versions et une copie privée de récupération sont conservées. La suppression devient une modification Git à committer puis pousser. Un fichier modifié uniquement dans Git reste en conflit. Recalculez la proposition après résolution.",
-              "Les livrables confidentiels sont exclus sauf inclusion explicite. Les fichiers de plus de 10 Mo et les pointeurs Git LFS non récupérés bloquent ce transfert ; les vidéos restent disponibles dans Mergeron. La date et les erreurs de synchronisation sont affichées dans ce réglage. Désactiver conserve les fichiers et l’historique."
+              "Changer le stockage transfère toutes les versions et les étiquettes, en conservant les liens de tâches. Les collisions bloquent la bascule et les originaux sont conservés. Chaque agent voit uniquement l’état de sa propre copie ; commit et push restent explicites."
             ],
-            "warning": "Les droits Mergeron ne protègent plus un document après publication dans Git. Les conflits doivent être résolus explicitement."
+            "warning": "Une collision empêche le transfert. Conservez une sauvegarde et résolvez les différences avant de réessayer ; aucun commit ou push n’est automatique."
           }
+        ],
+        "related": [
+          "unified-documents",
+          "deliverable-versions",
+          "git-local"
         ]
       },
       {
         "id": "deliverable-git-sync",
-        "title": "Synchroniser les livrables avec Git",
-        "summary": "Configurer les copies Git propres aux agents et examiner les imports avant de les confirmer.",
+        "title": "Gérer les documents dans Git",
+        "summary": "Choisir le stockage par dossier ou livrable, sans synchronisation.",
         "keywords": [
           "Git",
-          "livrables",
-          "synchronisation",
-          "manifeste"
+          "documents",
+          "versions"
         ],
         "sections": [
           {
-            "title": "Préparer et confirmer",
+            "title": "Documents unifiés",
             "paragraphs": [
-              "Le mode Livrables Git est facultatif et désactivé par défaut. Un administrateur active ce mode pour le projet et définit un dossier relatif. Le gestionnaire unique est utilisé automatiquement ; Mergeron conserve les modifications même sans copie locale. L’export attend une copie Git propre à l’agent, prête en écriture.",
-              "Prévisualiser les changements ne modifie rien. Relisez imports, exports, exclusions et conflits avant Confirmer et synchroniser. À l’ouverture d’une copie, Examiner les livrables Git permet de consulter les manifestes reconnus ; leur import reste explicite."
+              "Dans Documents, dossiers et livrables apparaissent dans une seule liste. Choisissez local ou Git dans le menu de chaque entrée. Git utilise automatiquement l’unique copie de cet agent. Les écritures sont directes ; les anciens réglages de synchronisation et d’export ne sont plus utilisés."
             ]
           },
           {
-            "title": "Conserver les historiques et protections",
+            "title": "Transférer et conserver les versions",
             "paragraphs": [
-              "L’index .mergeron-deliverables.json, les manifestes livrable.json et les documents doivent être commités pour rendre le dépôt portable. Le dossier peut être personnalisé sans sortir du dépôt.",
-              "Les versions et validations de Mergeron restent distinctes des commits. Chaque copie d’agent conserve ses propres bases de comparaison. Une ancienne copie partagée reste intacte mais n’est plus utilisée pour les écritures automatiques.",
-              "La confirmation est liée à la branche et au commit examinés. Le tableau des copies conserve les erreurs et les exports en attente séparément. Une copie en conflit ne bloque pas les autres. Après un redémarrage, utilisez Examiner les livrables Git pour reprendre avec vos droits actuels. Une modification refusée pendant une synchronisation peut être réessayée ensuite. Un ancien contenu Git reconnu dans les versions conservées est réexporté depuis Mergeron ; un contenu Git inconnu reste à examiner et les changements des deux côtés provoquent un conflit. La comparaison repose sur le contenu, jamais sur la date du fichier. Dans la barre latérale Livrables, Git local affiche la copie, la branche et l’état de chaque livrable. Un clic ouvre le détail. À jour localement ne signifie pas commité ni publié sur GitHub ; une nouvelle vérification ou une erreur retire le vert précédent."
+              "Changer le stockage transfère toutes les versions et les étiquettes, en conservant les liens de tâches. Les collisions bloquent la bascule et les originaux sont conservés. Chaque agent voit uniquement l’état de sa propre copie ; commit et push restent explicites."
             ],
-            "warning": "Une synchronisation n’est ni une validation humaine ni un push Git. Examinez les conflits et conservez les sauvegardes nécessaires avant de confirmer les échanges."
-          },
-          {
-            "title": "Corriger un document sans bloquer les autres",
-            "paragraphs": [
-              "La synchronisation est indépendante par document, dans la copie et la branche de cet agent. Un document en conflit peut rester à examiner pendant que les autres exports vérifiés continuent. Les métadonnées et fichiers inconnus ne sont pas remplacés pour forcer le transfert.",
-              "Dans Livrables, l’en-tête affiche une icône verte avec le statut au survol lorsque tous les documents et l’organisation du livrable sont à jour dans la copie Git sélectionnée. Cela ne signifie ni commité ni publié sur GitHub. Le fond du badge de version est orange lorsqu’un export, un import ou une revue reste en attente ; il est rouge pour un conflit ou une erreur bloquante. Un fond neutre, à lui seul, ne prouve pas qu’un document a été commité ou publié.",
-              "Cliquez sur la version orange ou rouge pour ouvrir la fenêtre dédiée au document : comparez les versions et les fichiers, choisissez la version Mergeron à conserver dans Git ou la version Git à importer, puis confirmez la correction examinée. Les choix dépendent de vos droits et des protections du fichier.",
-              "La confirmation est revérifiée côté serveur. Si la branche, le contenu ou la version change entre-temps, relisez la comparaison. Remplacer un fichier Git conserve son contenu précédent en récupération privée ; importer crée une nouvelle version Mergeron sans effacer les anciennes. Les documents voisins restent inchangés.",
-              "Lorsque la comparaison globale le propose, Appliquer les documents sans conflit traite les opérations sûres et laisse les écarts restants visibles. Une application partielle ne signifie pas que toute la copie est synchronisée."
-            ],
-            "warning": "Une couleur orange n’autorise aucun écrasement. Les fichiers protégés, ignorés, hors chemin autorisé ou dépassant les limites ne sont pas forcés. La synchronisation des livrables se gère dans Livrables ; Sources reste consacré aux opérations Git."
+            "warning": "Une collision empêche le transfert. Conservez une sauvegarde et résolvez les différences avant de réessayer ; aucun commit ou push n’est automatique."
           }
         ],
         "related": [
+          "unified-documents",
           "deliverable-versions",
-          "git-local",
-          "file-explorer"
+          "git-local"
         ]
       }
     ]
@@ -1795,7 +1787,7 @@
           {
             "title": "Connexion ou fichiers locaux ?",
             "paragraphs": [
-              "Dans Emplacements et connexions, les onglets sont Connexions externes, Emplacements, Transferts puis Livrables Git. Connexions externes conserve les accès GitHub/Git, SSH, SFTP, FTPS et FTP ; un accès distant peut être enregistré sans dossier associé.",
+              "Dans Emplacements et connexions, les onglets sont Connexions externes, Emplacements, Transferts. Connexions externes conserve les accès GitHub/Git, SSH, SFTP, FTPS et FTP ; un accès distant peut être enregistré sans dossier associé.",
               "Emplacements regroupe les dossiers locaux, les copies Git et les dossiers distants déclarés. Les actions sur les copies Git, leurs branches et leurs conversations sont disponibles ici. Plusieurs dossiers distants peuvent réutiliser une même connexion et ses identifiants."
             ]
           },

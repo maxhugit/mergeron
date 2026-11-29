@@ -128,6 +128,11 @@ const MAX_FILE = 100 * 1024 * 1024;
 
 @Injectable()
 export class DeliverablesService implements OnModuleInit {
+  documentStoragePolicy?: (
+    projectId: string,
+    resourceId: string,
+    deliverableId: string,
+  ) => void;
   beforeGitChange?: (projectId: string, resourceId: string) => void;
   onGitChange?: (projectId: string, resourceId: string) => void;
   async onModuleInit() {
@@ -160,6 +165,15 @@ export class DeliverablesService implements OnModuleInit {
   >();
   private readonly documentWrites = new Map<string, Promise<void>>();
 
+  withDocumentStorageTransfer<T>(
+    projectId: string,
+    resourceId: string,
+    deliverableId: string,
+    operation: () => Promise<T>,
+  ) {
+    this.get(projectId, resourceId, deliverableId);
+    return this.serializeDocumentWrite(deliverableId, operation);
+  }
   private async serializeDocumentWrite<T>(
     id: string,
     operation: () => Promise<T>,
@@ -1757,7 +1771,14 @@ export class DeliverablesService implements OnModuleInit {
       .from(projectResources)
       .where(eq(projectResources.id, item.resourceId))
       .get();
-    if (resource) this.beforeGitChange?.(resource.projectId, item.resourceId);
+    if (resource) {
+      this.documentStoragePolicy?.(
+        resource.projectId,
+        item.resourceId,
+        item.id,
+      );
+      this.beforeGitChange?.(resource.projectId, item.resourceId);
+    }
     if (
       item.lifecycleStatus !== 'draft' &&
       item.lifecycleStatus !== 'in_constitution'
@@ -2383,6 +2404,7 @@ export class DeliverablesService implements OnModuleInit {
           'Document changed while its version was created',
         );
       }
+      this.documentStoragePolicy?.(projectId, resourceId, deliverableId);
       this.beforeGitChange?.(projectId, resourceId);
       beforeCommit?.();
       const now = Date.now();
