@@ -157,9 +157,9 @@ Sauvegarder ensemble la base SQLite et le workspace principal, y compris
 `/workspaces/.mergeron-system/<id-projet>/history`, pour conserver métadonnées,
 copies et version de référence.
 
-# Intégration Git optionnelle
+# Stockage local ou Git
 
-Les livrables peuvent être projetés dans une copie Git et reconnus depuis leurs
-manifestes `livrable.json`. L’activation, les transferts et les conflits sont
-décrits dans [Livrables dans Git](livrables-git.md). Le mode est désactivé par
-défaut et ne réalise aucun commit ou push automatique.
+[Dossiers et livrables sont réunis dans Documents](documents-unifies.md). Le choix
+local/Git appartient à chaque entrée ; les écritures vont directement dans le
+stockage actif. Les transferts conservent toutes les versions et les liens métier.
+Chaque agent consulte son unique copie Git. Commit et push restent explicites.
