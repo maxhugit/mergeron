@@ -189,8 +189,8 @@ test.each([390, 1001])(
       'Connexions externes',
       'Emplacements',
       'Transferts de fichiers',
-      'Livrables Git',
     ]);
+    expect(screen.queryByRole('tab', { name: 'Livrables Git' })).toBeNull();
     await page.getByRole('tab', { name: 'Emplacements', exact: true }).click();
     expect(
       screen.getByRole('heading', { name: /^Emplacements$/ }),
