@@ -461,3 +461,9 @@ it('exposes an external edit as the current version without losing retained vers
   await save(entry.id, 'third');
   expect((await read()).entries[0].files[0].versions).toHaveLength(3);
 });
+
+it('rejects a symlink replacing the primary document directory', async () => {
+  await rm(join(root, 'dossiers'), { recursive: true });
+  await symlink(repos.b, join(root, 'dossiers'));
+  await expect(read()).rejects.toThrow('UNSAFE_PATH');
+});

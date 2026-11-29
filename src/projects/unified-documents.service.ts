@@ -332,9 +332,10 @@ export class UnifiedDocumentsService implements OnModuleInit {
             resource.capabilities.write &&
             resource.accessMode !== 'read_only',
         );
+      const workspaceRoot = await realpath(workspace.path);
       const root = workspace.primary
-        ? join(workspace.path, 'dossiers')
-        : workspace.path;
+        ? await gitChild(workspaceRoot, 'dossiers')
+        : workspaceRoot;
       const children = await readdir(root, { withFileTypes: true }).catch(
         (error: NodeJS.ErrnoException) => {
           if (error.code === 'ENOENT') return [];
@@ -707,12 +708,15 @@ export class UnifiedDocumentsService implements OnModuleInit {
           existing.title === entry.title &&
           existing.kind === entry.kind &&
           existing.goal === entry.goal &&
+          JSON.stringify(existing.labels) === JSON.stringify(entry.labels) &&
           actual.files.length === entry.files.length &&
           entry.files.every((file) =>
             actual.files.some(
               (candidate) =>
                 candidate.name === basename(file.name) &&
-                candidate.sha256 === file.sha256,
+                candidate.sha256 === file.sha256 &&
+                JSON.stringify(candidate.labels) ===
+                  JSON.stringify(file.labels),
             ),
           );
         if (!same) throw new ConflictException('DOCUMENT_TRANSFER_COLLISION');
