@@ -197,3 +197,16 @@ agent et un outil peut ignorer la détection automatique de concurrence. La limi
 RAM Docker de l’application reste nécessaire. Pour un isolement mémoire strict,
 les travaux lourds doivent être placés dans des conteneurs distincts disposant
 de leurs propres quotas, par exemple les environnements de test gérés.
+
+
+## Téléchargements Ubuntu en CI
+
+Sur les seuls runners GitHub Actions Ubuntu jetables, `scripts/configure-ci-apt.py`
+remplace les références Azure et archive Ubuntu par le miroir HTTPS Kernel.org,
+et les références security Ubuntu par le miroir HTTPS MIT. Ces miroirs distribuent
+les paquets Ubuntu : les suites, composants, priorités, clés Ubuntu et vérifications
+APT restent inchangés. Les délais réseau restent bornés. Cette préparation évite
+les connexions interrompues aux serveurs d’archives observées pendant l’installation
+des dépendances Chromium et WebKit ; aucun test ni contrôle de signature n’est sauté.
+Elle ne modifie ni les images Debian de l’application, ni les serveurs de production,
+ni les paramètres réseau des agents.

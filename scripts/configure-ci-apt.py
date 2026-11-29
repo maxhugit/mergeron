@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Avoid a stalled Azure mirror on disposable Ubuntu GitHub runners only."""
+"""Use reachable signed Ubuntu mirrors on disposable GitHub runners only."""
 import os
 from pathlib import Path
 import re
@@ -26,7 +26,14 @@ def configure(root: Path) -> int:
         if not file.is_file():
             continue
         before = file.read_text()
-        after = re.sub(r'https?://azure\.archive\.ubuntu\.com/ubuntu\b', 'https://archive.ubuntu.com/ubuntu', before)
+        after = re.sub(
+            r'https?://(?P<host>azure\.archive\.ubuntu\.com|archive\.ubuntu\.com|security\.ubuntu\.com)/ubuntu(?=/|\s|$)',
+            lambda match: 'https://' + (
+                'mirrors.mit.edu' if match.group('host') == 'security.ubuntu.com'
+                else 'mirrors.edge.kernel.org'
+            ) + '/ubuntu',
+            before,
+        )
         if before != after:
             file.write_text(after)
             changed += 1
@@ -41,4 +48,4 @@ if __name__ == '__main__':
     if os.environ.get('GITHUB_ACTIONS') != 'true' or os.environ.get('RUNNER_OS') != 'Linux':
         raise SystemExit('This command is restricted to disposable Linux GitHub Actions runners')
     count = configure(Path('/'))
-    print(f'APT CI network: {count} Azure mirror references switched to the official Ubuntu archive; signed sources retained; network timeouts enabled.')
+    print(f'APT CI network: {count} Ubuntu archive references switched to HTTPS mirrors; signed sources retained; network timeouts enabled.')

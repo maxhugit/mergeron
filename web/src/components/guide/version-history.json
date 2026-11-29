@@ -1,5 +1,25 @@
 [
   {
+    "tag": "v0.8.12",
+    "date": "2026-11-29",
+    "highlights": {
+      "fr": [
+        "L’onglet Documents réunit dossiers et livrables, avec étiquettes, objectifs et choix de la copie Git propre à l’agent.",
+        "Une bibliothèque facultative écrit directement dans la copie Git et se reconnaît à l’ouverture du dépôt grâce à son manifeste, sans synchronisation miroir ni commit automatique.",
+        "La reprise explicite conserve les documents existants, leurs versions et les liens de tâches. Les collisions différentes sont refusées et les anciens historiques restent accessibles.",
+        "Les empreintes protègent les modifications concurrentes et rendent la vérification obsolète lorsque le contenu change. Les versions remplacées via l’interface sont conservées hors de la copie Git.",
+        "L’image de transcription utilise FFmpeg 9.1 corrigé, avec maintien des scans et des tests réels de transcription."
+      ],
+      "en": [
+        "The Documents tab combines folders and deliverables with labels, goals and a choice of the agent’s own Git copy.",
+        "An optional library writes directly to the Git copy and is recognized when opening the repository through its manifest, without mirrored synchronization or automatic commits.",
+        "Explicit import retains existing documents, their versions and task links. Different existing content blocks import, and previous histories remain accessible.",
+        "Content hashes protect concurrent edits and make reviews outdated when content changes. Versions replaced through the interface are retained outside the Git copy.",
+        "The transcription image uses updated FFmpeg 9.1 while retaining security scans and real transcription tests."
+      ]
+    }
+  },
+  {
     "tag": "v0.8.11",
     "date": "2026-11-27",
     "highlights": {

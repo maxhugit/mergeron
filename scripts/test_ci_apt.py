@@ -24,7 +24,7 @@ class CiAptTests(unittest.TestCase):
         file = self.root / 'etc/apt/apt-mirrors.txt'
         file.write_text('http://azure.archive.ubuntu.com/ubuntu priority:1\nhttps://security.ubuntu.com/ubuntu priority:2\n')
         self.assertEqual(module.configure(self.root), 1)
-        self.assertEqual(file.read_text(), 'https://archive.ubuntu.com/ubuntu priority:1\nhttps://security.ubuntu.com/ubuntu priority:2\n')
+        self.assertEqual(file.read_text(), 'https://mirrors.edge.kernel.org/ubuntu priority:1\nhttps://mirrors.mit.edu/ubuntu priority:2\n')
         self.assertEqual(module.configure(self.root), 0)
 
     def test_signed_deb822_source_keeps_suites_components_and_keyring(self):
@@ -32,7 +32,7 @@ class CiAptTests(unittest.TestCase):
         source = 'Types: deb\nURIs: https://azure.archive.ubuntu.com/ubuntu\nSuites: noble noble-updates\nComponents: main universe\nSigned-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg\n'
         file.write_text(source)
         module.configure(self.root)
-        self.assertEqual(file.read_text(), source.replace('azure.archive.ubuntu.com', 'archive.ubuntu.com'))
+        self.assertEqual(file.read_text(), source.replace('azure.archive.ubuntu.com', 'mirrors.edge.kernel.org'))
         config = (self.root / 'etc/apt/apt.conf.d/80mergeron-ci-network').read_text()
         self.assertIn('Acquire::https::Timeout "30";', config)
         self.assertIn('Acquire::Retries "2";', config)
@@ -61,3 +61,9 @@ class CiAptTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             module.configure(self.root)
         self.assertEqual(target.read_text(), 'keep')
+
+    def test_rewrites_official_archive_after_azure_fallback_and_preserves_path_boundary(self):
+        file = self.root / 'etc/apt/sources.list'
+        file.write_text('deb https://archive.ubuntu.com/ubuntu/ resolute main\ndeb https://archive.ubuntu.com/ubuntu-private resolute main\n')
+        self.assertEqual(module.configure(self.root), 1)
+        self.assertEqual(file.read_text(), 'deb https://mirrors.edge.kernel.org/ubuntu/ resolute main\ndeb https://archive.ubuntu.com/ubuntu-private resolute main\n')
