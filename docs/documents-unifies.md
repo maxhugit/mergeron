@@ -50,6 +50,13 @@ version. Les modifications externes du fichier courant sont visibles au
 rafraîchissement ; Git reste nécessaire pour retrouver un état externe jamais
 retenu par Mergeron. Commit et push restent des actions explicites dans Sources.
 
+Le contexte automatique de l’agent est un résumé borné : au plus 100 entrées,
+100 références de fichiers au total et 20 par entrée, avec priorité aux livrables.
+Les compteurs et indicateurs de troncature signalent les références omises ; le
+répertoire autorisé reste indiqué pour une lecture à la demande. Ce résumé ne
+réduit ni l’inventaire affiché ni le catalogue complet utilisé pour les publications
+versionnées de l’agent.
+
 Les ajouts et modifications écrivent directement dans le stockage actif. Aucun
 service de synchronisation des livrables n’est enregistré, aucun export miroir
 n’est déclenché et aucun bouton de synchronisation n’est nécessaire.

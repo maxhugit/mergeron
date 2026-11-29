@@ -291,7 +291,7 @@ export class DocumentPublicationService implements OnModuleDestroy {
     } catch {
       /* Provider is optional in isolated runtimes. */
     }
-    const inventory = await storage?.agentContext(threadId);
+    const inventory = await storage?.agentContext(threadId, 'publication');
     for (const target of catalog) {
       const entry = inventory?.entries.find(
         (entry) =>

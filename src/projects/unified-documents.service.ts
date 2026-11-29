@@ -1265,7 +1265,10 @@ export class UnifiedDocumentsService implements OnModuleInit {
       path: file.path,
     };
   }
-  async agentContext(threadId: string) {
+  async agentContext(
+    threadId: string,
+    mode: 'summary' | 'publication' = 'summary',
+  ) {
     const binding = this.db
       .select()
       .from(projectAgentThreads)
@@ -1275,35 +1278,62 @@ export class UnifiedDocumentsService implements OnModuleInit {
     const state = await this.read(binding.projectId, {
       agentThreadId: threadId,
     });
+    const sourceEntries =
+      mode === 'publication'
+        ? state.entries.filter((entry) => entry.business)
+        : [...state.entries].sort(
+            (a, b) =>
+              Number(b.kind === 'deliverable') -
+              Number(a.kind === 'deliverable'),
+          );
+    const selected =
+      mode === 'publication' ? sourceEntries : sourceEntries.slice(0, 100);
+    let remaining = mode === 'publication' ? Infinity : 100;
     return {
       copyId: state.copyId,
-      entries: state.entries.slice(0, 100).map((entry) => ({
-        id: entry.id,
-        title: entry.title,
-        kind: entry.kind,
-        storage: entry.storage,
-        available: entry.available,
-        readIssue: entry.readIssue,
-        business: entry.business,
-        documents: entry.files.map((file) => ({
-          documentId:
-            (entry.business
-              ? this.deliverables
-                  .documents(
-                    binding.projectId,
-                    entry.business.boardId,
-                    entry.business.id,
-                  )
-                  .find((document) => document.name === file.name)?.id
-              : undefined) ?? digest(JSON.stringify([entry.id, file.name])),
-          name: file.name,
-          path: file.path,
-          version: file.currentVersionNumber,
-          sha256: file.sha256,
-        })),
-      })),
+      entryCount: sourceEntries.length,
+      entriesTruncated: selected.length < sourceEntries.length,
+      entries: selected.map((entry) => {
+        const visible = entry.files.slice(
+          0,
+          Math.min(remaining, mode === 'publication' ? Infinity : 20),
+        );
+        remaining -= visible.length;
+        const originals = entry.business
+          ? this.deliverables.documents(
+              binding.projectId,
+              entry.business.boardId,
+              entry.business.id,
+            )
+          : [];
+        const first = entry.files[0];
+        return {
+          id: entry.id,
+          title: entry.title,
+          kind: entry.kind,
+          storage: entry.storage,
+          available: entry.available,
+          readIssue: entry.readIssue,
+          business: entry.business,
+          directory: first?.path.endsWith('/' + first.name)
+            ? first.path.slice(0, -first.name.length - 1)
+            : undefined,
+          fileCount: entry.files.length,
+          documentsTruncated: visible.length < entry.files.length,
+          documents: visible.map((file) => ({
+            documentId:
+              originals.find((document) => document.name === file.name)?.id ??
+              digest(JSON.stringify([entry.id, file.name])),
+            name: file.name,
+            path: file.path,
+            version: file.currentVersionNumber,
+            sha256: file.sha256,
+          })),
+        };
+      }),
     };
   }
+
   async file(projectId: string, input: unknown, entryId: string, name: string) {
     const context = await this.context(projectId, input);
     const entry = (await this.inventory(context)).find(
