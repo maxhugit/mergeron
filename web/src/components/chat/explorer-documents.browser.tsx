@@ -212,3 +212,28 @@ test('shows the observed current version when external bytes match an older reta
   expect(screen.getByText('V1')).toBeVisible();
   expect(screen.queryByText('V1 · Version actuelle')).toBeNull();
 });
+
+for (const width of [1280, 390, 320])
+  test(`keeps other documents visible when one folder cannot be read at ${width}px`, async () => {
+    const entry = api.state!.entries[0];
+    entry.files = [];
+    entry.available = false;
+    entry.writable = false;
+    entry.readIssue = 'tooManyFiles';
+    await page.viewport(width, 850);
+    fixture(Math.min(width, 420));
+    expect(
+      await screen.findByText(/Ce dossier dépasse la limite de 1 000 fichiers/),
+    ).toBeVisible();
+    expect(screen.getByText('Étude et validation')).toBeVisible();
+    expect(screen.queryByText('DOCUMENT_LIBRARY_TOO_MANY_FILES')).toBeNull();
+    expect(
+      screen.queryByText(/Cette entrée est absente de votre copie Git/),
+    ).toBeNull();
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
+      window.innerWidth,
+    );
+    await page.screenshot({
+      path: `../../../.vitest-screenshots/documents-folder-issue-${width}.png`,
+    });
+  });

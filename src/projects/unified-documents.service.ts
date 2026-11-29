@@ -51,12 +51,27 @@ import { projectSystemPath } from './workspace-structure';
 type Storage = 'local' | 'git';
 type NativeState = Awaited<ReturnType<DocumentLibraryService['read']>>;
 type File = NativeState['entries'][number]['files'][number];
+export const documentReadIssues = [
+  'tooManyFiles',
+  'tooDeep',
+  'unsafePath',
+  'fileLimit',
+  'unavailable',
+] as const;
+type DocumentReadIssue = (typeof documentReadIssues)[number];
+const dependencyDirectories = new Set([
+  'node_modules',
+  'bower_components',
+  '__pycache__',
+  'site-packages',
+]);
 export type UnifiedEntry = Omit<NativeState['entries'][number], 'files'> & {
   files: File[];
   storage: Storage;
   available: boolean;
   writable: boolean;
   origin: 'local' | 'git' | 'deliverable' | 'folder';
+  readIssue?: DocumentReadIssue;
 };
 const locationSchema = z.object({
   storage: z.enum(['local', 'git']),
@@ -343,10 +358,13 @@ export class UnifiedDocumentsService implements OnModuleInit {
         },
       );
       for (const child of children.filter(
-        (child) => child.isDirectory() && !child.name.startsWith('.'),
+        (child) =>
+          child.isDirectory() &&
+          !child.name.startsWith('.') &&
+          !dependencyDirectories.has(child.name),
       )) {
         const id = `folder-${digest(JSON.stringify([workspace.id, child.name])).slice(0, 32)}`;
-        const files = await this.folderFiles(root, child.name);
+        const { files, readIssue } = await this.readFolder(root, child.name);
         entries.push({
           id,
           title: child.name,
@@ -356,14 +374,18 @@ export class UnifiedDocumentsService implements OnModuleInit {
           approvedHash: null,
           files,
           hash: digest(
-            JSON.stringify(files.map((file) => [file.name, file.sha256])),
+            JSON.stringify([
+              readIssue,
+              files.map((file) => [file.name, file.sha256]),
+            ]),
           ),
           validation: 'not_required',
           nestedDirectories: [],
           business: null,
           storage: 'local',
-          available: true,
-          writable,
+          available: !readIssue,
+          writable: writable && !readIssue,
+          ...(readIssue ? { readIssue } : {}),
           origin: 'folder',
         });
       }
@@ -371,7 +393,7 @@ export class UnifiedDocumentsService implements OnModuleInit {
         (child) => child.isFile() && !child.name.startsWith('.'),
       );
       if (rootFiles.length && workspace.primary) {
-        const files = await this.folderFiles(root, '', false);
+        const { files, readIssue } = await this.readFolder(root, '', false);
         entries.push({
           id: `folder-${digest(JSON.stringify([workspace.id, '.'])).slice(0, 32)}`,
           title: 'Documents',
@@ -381,19 +403,58 @@ export class UnifiedDocumentsService implements OnModuleInit {
           approvedHash: null,
           files,
           hash: digest(
-            JSON.stringify(files.map((file) => [file.name, file.sha256])),
+            JSON.stringify([
+              readIssue,
+              files.map((file) => [file.name, file.sha256]),
+            ]),
           ),
           validation: 'not_required',
           nestedDirectories: [],
           business: null,
           storage: 'local',
-          available: true,
-          writable,
+          available: !readIssue,
+          writable: writable && !readIssue,
+          ...(readIssue ? { readIssue } : {}),
           origin: 'folder',
         });
       }
     }
     return entries;
+  }
+  private async readFolder(
+    root: string,
+    folder: string,
+    recursive = true,
+  ): Promise<{ files: File[]; readIssue?: DocumentReadIssue }> {
+    try {
+      return { files: await this.folderFiles(root, folder, recursive) };
+    } catch (error) {
+      const codes: Record<string, DocumentReadIssue> = {
+        DOCUMENT_LIBRARY_TOO_MANY_FILES: 'tooManyFiles',
+        DOCUMENT_FOLDER_TOO_DEEP: 'tooDeep',
+        DOCUMENT_LIBRARY_UNSAFE_LINK: 'unsafePath',
+        GIT_DELIVERABLES_UNSAFE_PATH: 'unsafePath',
+        GIT_DELIVERABLES_FILE_LIMIT: 'fileLimit',
+      };
+      const issue =
+        error instanceof BadRequestException &&
+        Object.hasOwn(codes, error.message)
+          ? codes[error.message]
+          : undefined;
+      if (issue) return { files: [], readIssue: issue };
+      if (
+        error instanceof ConflictException &&
+        error.message === 'GIT_DELIVERABLES_CHANGED'
+      )
+        return { files: [], readIssue: 'unavailable' };
+      if (
+        ['ENOENT', 'EACCES', 'EPERM'].includes(
+          (error as NodeJS.ErrnoException)?.code ?? '',
+        )
+      )
+        return { files: [], readIssue: 'unavailable' };
+      throw error;
+    }
   }
   private async folderFiles(
     root: string,
@@ -407,7 +468,12 @@ export class UnifiedDocumentsService implements OnModuleInit {
         ? await gitChild(root, directory)
         : await realpath(root);
       for (const child of await readdir(safe, { withFileTypes: true })) {
-        if (child.name.startsWith('.')) continue;
+        if (
+          child.name.startsWith('.') ||
+          ((child.isDirectory() || child.isSymbolicLink()) &&
+            dependencyDirectories.has(child.name))
+        )
+          continue;
         if (child.isSymbolicLink())
           throw new BadRequestException('DOCUMENT_LIBRARY_UNSAFE_LINK');
         const path = directory ? `${directory}/${child.name}` : child.name;
@@ -416,6 +482,8 @@ export class UnifiedDocumentsService implements OnModuleInit {
           continue;
         }
         if (!child.isFile()) continue;
+        if (files.length >= 1000)
+          throw new BadRequestException('DOCUMENT_LIBRARY_TOO_MANY_FILES');
         const bytes = await readGitFile(root, path);
         if (!bytes) continue;
         const name = folder ? relative(folder, path) : child.name;
@@ -430,8 +498,6 @@ export class UnifiedDocumentsService implements OnModuleInit {
           versions: [],
           currentVersionNumber: 1,
         });
-        if (files.length > 1000)
-          throw new BadRequestException('DOCUMENT_LIBRARY_TOO_MANY_FILES');
       }
     };
     await walk(folder, 0);
@@ -1217,6 +1283,7 @@ export class UnifiedDocumentsService implements OnModuleInit {
         kind: entry.kind,
         storage: entry.storage,
         available: entry.available,
+        readIssue: entry.readIssue,
         business: entry.business,
         documents: entry.files.map((file) => ({
           documentId:

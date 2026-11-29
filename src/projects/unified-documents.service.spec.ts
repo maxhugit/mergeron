@@ -440,7 +440,15 @@ it('publishes an agent draft directly in its Git copy with version history', asy
 it('rejects symlinks in legacy folders instead of reading outside their workspace', async () => {
   await mkdir(join(root, 'dossiers', 'Unsafe'));
   await symlink('/etc', join(root, 'dossiers', 'Unsafe', 'external'));
-  await expect(read()).rejects.toThrow('UNSAFE_LINK');
+  const entry = (await read()).entries.find(
+    (entry) => entry.title === 'Unsafe',
+  )!;
+  expect(entry).toMatchObject({
+    available: false,
+    writable: false,
+    readIssue: 'unsafePath',
+    files: [],
+  });
 });
 
 it('exposes an external edit as the current version without losing retained versions', async () => {
@@ -474,3 +482,78 @@ it('rejects a symlink replacing the primary document directory', async () => {
   await symlink(repos.b, join(root, 'dossiers'));
   await expect(read()).rejects.toThrow('UNSAFE_PATH');
 });
+
+async function manyFiles(directory: string, count: number) {
+  await mkdir(directory, { recursive: true });
+  for (let start = 0; start < count; start += 64)
+    await Promise.all(
+      Array.from({ length: Math.min(64, count - start) }, (_, offset) =>
+        writeFile(join(directory, `file-${start + offset}.txt`), ''),
+      ),
+    );
+}
+it('ignores dependency and cache trees without hiding ordinary build documents', async () => {
+  await legacy();
+  const folder = join(root, 'dossiers', 'Workspace');
+  await mkdir(join(folder, 'build'), { recursive: true });
+  await writeFile(join(folder, 'reference.pdf'), 'document');
+  await writeFile(join(folder, 'build', 'report.pdf'), 'report');
+  await manyFiles(join(folder, 'node_modules', 'package'), 1100);
+  await mkdir(join(folder, '__pycache__'));
+  await writeFile(join(folder, '__pycache__', 'cache.pyc'), 'cache');
+  await mkdir(join(root, 'dossiers', 'node_modules'));
+  await writeFile(
+    join(root, 'dossiers', 'node_modules', 'dependency.js'),
+    'dependency',
+  );
+  const state = await read();
+  expect(state.entries.map((entry) => entry.title)).toEqual([
+    'Existing deliverable',
+    'Workspace',
+  ]);
+  const entry = state.entries[1];
+  expect(entry.available).toBe(true);
+  expect(entry.readIssue).toBeUndefined();
+  expect(entry.files.map((file) => file.name).sort()).toEqual([
+    'build/report.pdf',
+    'reference.pdf',
+  ]);
+  expect(
+    await readFile(
+      join(folder, 'node_modules', 'package', 'file-0.txt'),
+      'utf8',
+    ),
+  ).toBe('');
+});
+it('isolates a genuinely oversized folder and refuses partial transfers', async () => {
+  await legacy();
+  await manyFiles(join(root, 'dossiers', 'Large'), 1001);
+  await mkdir(join(root, 'dossiers', 'Small'));
+  await writeFile(join(root, 'dossiers', 'Small', 'notes.md'), 'available');
+  const state = await read();
+  expect(state.entries).toHaveLength(3);
+  const large = state.entries.find((entry) => entry.title === 'Large')!;
+  expect(large).toMatchObject({
+    available: false,
+    writable: false,
+    readIssue: 'tooManyFiles',
+    files: [],
+  });
+  expect(
+    state.entries.find((entry) => entry.title === 'Existing deliverable')
+      ?.files,
+  ).toHaveLength(1);
+  expect(
+    state.entries.find((entry) => entry.title === 'Small')?.files[0].sha256,
+  ).toBe(digest('available'));
+  await expect(
+    service.mutate('p', {
+      agentThreadId: 'a',
+      revision: state.revision,
+      action: 'transfer',
+      entryId: large.id,
+      storage: 'git',
+    }),
+  ).rejects.toThrow('DOCUMENT_ENTRY_UNAVAILABLE');
+  expect(await readdir(repos.a)).not.toContain('.mergeron-documents.json');
+}, 15000);

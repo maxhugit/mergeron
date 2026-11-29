@@ -35,6 +35,12 @@ export interface LibraryEntry {
   available: boolean;
   writable: boolean;
   origin?: 'local' | 'git' | 'deliverable' | 'folder';
+  readIssue?:
+    | 'tooManyFiles'
+    | 'tooDeep'
+    | 'unsafePath'
+    | 'fileLimit'
+    | 'unavailable';
   business?: {
     boardId: string;
     id: string;

@@ -1342,7 +1342,7 @@
           {
             "title": "One inventory",
             "paragraphs": [
-              "Documents combines folders and deliverables regardless of storage. Labels organize files without nested folders. Deliverables add a goal, review and task links."
+              "Documents combines folders and deliverables regardless of storage. Labels organize files without nested folders. Deliverables add a goal, review and task links. Dependency and cache trees in existing folders are not listed as documents. A folder that exceeds limits or cannot be read is reported individually; other entries remain accessible and no files are deleted."
             ]
           },
           {

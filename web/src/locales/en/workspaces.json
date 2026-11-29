@@ -781,5 +781,13 @@
   "documentsFileHistory": "History of {{name}}",
   "documentsHistoryDescription": "One document in the list, multiple retained versions. Restoring creates a new version.",
   "documentsCurrentVersion": "Current version",
-  "documentsDownloadVersion": "Download version"
+  "documentsDownloadVersion": "Download version",
+  "documentsReadIssueLabel": "Reading unavailable",
+  "documentsReadIssues": {
+    "tooManyFiles": "This folder exceeds the 1,000-file limit. Other documents remain accessible. No files have been deleted.",
+    "tooDeep": "This folder contains too many nested levels to display here. Other documents remain accessible.",
+    "unsafePath": "This folder contains an unsupported link or path. Other documents remain accessible.",
+    "fileLimit": "A file in this folder exceeds the reading limits. Other documents remain accessible.",
+    "unavailable": "This folder changed or cannot currently be read. Refresh to retry. Other documents remain accessible."
+  }
 }
