@@ -789,5 +789,8 @@
     "unsafePath": "This folder contains an unsupported link or path. Other documents remain accessible.",
     "fileLimit": "A file in this folder exceeds the reading limits. Other documents remain accessible.",
     "unavailable": "This folder changed or cannot currently be read. Refresh to retry. Other documents remain accessible."
-  }
+  },
+  "documentsFilterFolders": "Show folders",
+  "documentsFilterDeliverables": "Show deliverables",
+  "documentsFilteredEmpty": "No entries match the filters. Enable Folders or Deliverables again."
 }

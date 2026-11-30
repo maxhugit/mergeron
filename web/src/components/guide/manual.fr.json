@@ -1343,7 +1343,8 @@
             "title": "Une seule liste",
             "paragraphs": [
               "Documents regroupe dossiers et livrables, quel que soit leur emplacement. Les étiquettes organisent les fichiers sans sous-dossiers. Un livrable ajoute objectif, vérification et liens de tâches. Les dépendances et caches techniques des anciens dossiers ne sont pas listés comme documents. Un dossier dépassant les limites ou illisible est signalé individuellement ; les autres entrées restent accessibles et aucun fichier n’est supprimé. Les références transmises automatiquement à l’agent sont résumées ; l’inventaire affiché et le catalogue des publications restent complets.",
-              "Les fichiers des dossiers n’affichent ni numéro de version ni bouton d’historique ; ces indications sont réservées aux documents des livrables."
+              "Les fichiers des dossiers n’affichent ni numéro de version ni bouton d’historique ; ces indications sont réservées aux documents des livrables.",
+              "Les boutons Liste et Étiquettes signalent le mode actif par un fond coloré et une bordure. Les icônes Dossiers et Livrables filtrent indépendamment les entrées affichées ; toutes deux sont actives par défaut. Ces filtres agissent uniquement sur la vue courante, sans modifier les fichiers."
             ]
           },
           {

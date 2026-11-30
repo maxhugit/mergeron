@@ -1,5 +1,17 @@
 [
   {
+    "tag": "v0.8.16",
+    "date": "2026-11-30",
+    "highlights": {
+      "fr": [
+        "Documents distingue visuellement le mode actif Liste ou Étiquettes. Deux icônes permettent de filtrer indépendamment les dossiers et les livrables, tous deux affichés par défaut, sans modifier les fichiers."
+      ],
+      "en": [
+        "Documents clearly highlights the active List or Labels view. Two icons independently filter folders and deliverables, both shown by default, without changing files."
+      ]
+    }
+  },
+  {
     "tag": "v0.8.15",
     "date": "2026-11-30",
     "highlights": {

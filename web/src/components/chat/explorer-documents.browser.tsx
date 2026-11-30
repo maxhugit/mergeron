@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import {
   cleanup,
@@ -24,7 +25,10 @@ vi.mock('@/lib/platform-session', () => ({
   }),
 }));
 vi.mock('@/hooks/use-agent-document-view', () => ({
-  useAgentDocumentView: () => ({ mode: 'plain', setMode: vi.fn() }),
+  useAgentDocumentView: function useMockDocumentView() {
+    const [mode, setMode] = useState<'plain' | 'labels'>('plain');
+    return { mode, setMode };
+  },
 }));
 vi.mock('@/hooks/use-deliverable-directory-aliases', () => ({
   useDeliverableBoards: () => [],
@@ -162,6 +166,57 @@ for (const width of [1280, 390, 320])
       path: `../../../.vitest-screenshots/documents-unified-${width}.png`,
     });
   });
+test('filters folders and deliverables independently in both display modes', async () => {
+  await page.viewport(390, 850);
+  fixture(390);
+  await screen.findByText('Étude et validation');
+  const folders = screen.getByRole('button', { name: 'Afficher les dossiers' });
+  const deliverables = screen.getByRole('button', {
+    name: 'Afficher les livrables',
+  });
+  const list = screen.getByRole('button', { name: 'Liste' });
+  const labels = screen.getByRole('button', { name: 'Étiquettes' });
+  expect(folders).toHaveAttribute('aria-pressed', 'true');
+  expect(deliverables).toHaveAttribute('aria-pressed', 'true');
+  expect(list).toHaveAttribute('aria-pressed', 'true');
+  expect(labels).toHaveAttribute('aria-pressed', 'false');
+  fireEvent.click(folders);
+  expect(screen.queryByText(/^Pièces de référence/)).toBeNull();
+  expect(screen.getByText('Étude et validation')).toBeVisible();
+  fireEvent.click(labels);
+  expect(labels).toHaveAttribute('aria-pressed', 'true');
+  expect(list).toHaveAttribute('aria-pressed', 'false');
+  expect(folders).toHaveAttribute('aria-pressed', 'false');
+  fireEvent.click(deliverables);
+  expect(screen.queryByText('Étude et validation')).toBeNull();
+  expect(screen.getByRole('status')).toHaveTextContent(
+    'Aucun élément ne correspond aux filtres',
+  );
+  expect(api.writes).not.toHaveBeenCalled();
+  fireEvent.click(folders);
+  fireEvent.click(screen.getByRole('button', { name: /^Pièces de référence/ }));
+  expect(screen.getByText('Références · 1')).toBeVisible();
+  fireEvent.click(screen.getByText('Références · 1'));
+  expect(
+    screen.getByRole('button', {
+      name: 'Photographie et attestation avec un nom très long.pdf',
+    }),
+  ).toBeVisible();
+  await page.screenshot({
+    path: '../../../.vitest-screenshots/documents-filters-labels-390.png',
+  });
+  fireEvent.click(list);
+  expect(screen.queryByText('Références · 1')).toBeNull();
+  expect(
+    screen.getByRole('button', {
+      name: 'Photographie et attestation avec un nom très long.pdf',
+    }),
+  ).toBeVisible();
+  fireEvent.click(deliverables);
+  expect(screen.getByText('Étude et validation')).toBeVisible();
+  expect(folders).toHaveAttribute('aria-pressed', 'true');
+  expect(deliverables).toHaveAttribute('aria-pressed', 'true');
+});
 test('writes a new folder into the explicitly selected agent copy', async () => {
   await page.viewport(1100, 850);
   fixture(420);

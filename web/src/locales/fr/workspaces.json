@@ -789,5 +789,8 @@
     "unsafePath": "Ce dossier contient un lien ou un chemin non pris en charge. Les autres documents restent accessibles.",
     "fileLimit": "Un fichier de ce dossier dépasse les limites de lecture. Les autres documents restent accessibles.",
     "unavailable": "Ce dossier a changé ou ne peut pas être lu actuellement. Actualisez pour réessayer. Les autres documents restent accessibles."
-  }
+  },
+  "documentsFilterFolders": "Afficher les dossiers",
+  "documentsFilterDeliverables": "Afficher les livrables",
+  "documentsFilteredEmpty": "Aucun élément ne correspond aux filtres. Réactivez Dossiers ou Livrables."
 }

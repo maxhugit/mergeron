@@ -119,9 +119,19 @@ try {
       throw Error('Next fixture exited: ' + serverLogs);
     try {
       const response = await fetch(`http://127.0.0.1:${appPort}/`, {
-        signal: AbortSignal.timeout(5000),
+        // The first request compiles Next's streamed page. Do not abort it
+        // after five seconds or start the browser on response headers: either
+        // overlaps a second compilation with partially written manifests.
+        signal: AbortSignal.timeout(Math.max(1, readyBy - Date.now())),
       });
-      if (response.ok) break;
+      const html = await response.text();
+      if (response.ok) {
+        if (!html.includes('id="probe"') || !html.includes(a))
+          throw Error(
+            'Next fixture compilation failed: incomplete page\n' + serverLogs,
+          );
+        break;
+      }
       if (response.status === 500)
         throw Error('Next fixture compilation failed: ' + serverLogs);
     } catch (error) {

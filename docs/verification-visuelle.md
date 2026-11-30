@@ -146,3 +146,12 @@ actif et supprime uniquement le conteneur et le volume de test qu’il a créés
 Références : [navigateurs Playwright](https://playwright.dev/docs/browsers),
 [Docker](https://playwright.dev/docs/docker),
 [captures](https://playwright.dev/docs/screenshots).
+
+## Scénario Next.js de la CI
+
+Le scénario HMR Next.js attend la réponse HTML complète de sa première
+compilation avant d’ouvrir le navigateur et le proxy. La limite globale de
+démarrage reste de 60 secondes ; un statut 500 ou une page incomplète échoue
+explicitement. Attendre seulement les en-têtes ou interrompre cette première
+requête trop tôt peut lancer des compilations concurrentes et lire un manifeste
+Next.js encore vide. Les assertions de rechargement à chaud restent inchangées.
