@@ -75,6 +75,25 @@ export function ExplorerDocuments({
     session.data?.personId,
     agentThreadId,
   );
+  const filterScope = JSON.stringify([
+    session.data?.personId,
+    project.id,
+    agentThreadId,
+  ]);
+  const [filterState, setFilterState] = useState({
+    scope: filterScope,
+    folder: true,
+    deliverable: true,
+  });
+  const filters =
+    filterState.scope === filterScope
+      ? filterState
+      : { scope: filterScope, folder: true, deliverable: true };
+  const visibleEntries = query.data?.entries.filter(
+    (entry) => filters[entry.kind],
+  );
+  const selectedStyle =
+    'aria-pressed:border-primary/40 aria-pressed:bg-primary/15 aria-pressed:text-primary aria-pressed:hover:bg-primary/20';
   const boards = useDeliverableBoards(project);
   const [opened, setOpened] = useState<Record<string, boolean>>({});
   const [dialog, setDialog] = useState<{
@@ -224,7 +243,8 @@ export function ExplorerDocuments({
         <div className="flex items-center gap-1">
           <Button
             variant="ghost"
-            size="icon"
+            size="icon-sm"
+            title={t('documentsRefresh')}
             aria-label={t('documentsRefresh')}
             onClick={() => void query.refetch()}
           >
@@ -234,7 +254,9 @@ export function ExplorerDocuments({
             <Button
               key={mode}
               variant="ghost"
-              size="icon"
+              size="icon-sm"
+              className={selectedStyle}
+              title={t(mode === 'plain' ? 'documentsList' : 'documentsLabels')}
               aria-label={t(
                 mode === 'plain' ? 'documentsList' : 'documentsLabels',
               )}
@@ -248,6 +270,31 @@ export function ExplorerDocuments({
               )}
             </Button>
           ))}
+          <span aria-hidden="true" className="mx-1 h-5 border-l" />
+          {(['folder', 'deliverable'] as const).map((kind) => {
+            const Icon = kind === 'folder' ? Folder : Package;
+            const label = t(
+              kind === 'folder'
+                ? 'documentsFilterFolders'
+                : 'documentsFilterDeliverables',
+            );
+            return (
+              <Button
+                key={kind}
+                variant="ghost"
+                size="icon-sm"
+                className={selectedStyle}
+                title={label}
+                aria-label={label}
+                aria-pressed={filters[kind]}
+                onClick={() =>
+                  setFilterState({ ...filters, [kind]: !filters[kind] })
+                }
+              >
+                <Icon className="size-4" />
+              </Button>
+            );
+          })}
           {writable && query.data && (
             <Button
               className="ml-auto"
@@ -277,7 +324,12 @@ export function ExplorerDocuments({
             {t('documentsEmpty')}
           </p>
         )}
-        {query.data?.entries.map((entry) => {
+        {!!query.data?.entries.length && visibleEntries?.length === 0 && (
+          <p role="status" className="p-3 text-xs text-muted-foreground">
+            {t('documentsFilteredEmpty')}
+          </p>
+        )}
+        {visibleEntries?.map((entry) => {
           const Icon = entry.kind === 'folder' ? Folder : Package;
           const expanded =
             opened[entry.id] ??

@@ -25,6 +25,16 @@ modifications non commitées. Les contenus des autres copies ne sont jamais
 fusionnés implicitement. Une entrée Git absente de cette copie est signalée comme
 indisponible ; ses fichiers ne sont pas récupérés depuis un autre agent.
 
+## Affichage et filtres
+
+La barre propose les modes Liste et Étiquettes : le mode sélectionné possède
+un fond coloré et une bordure. Deux boutons Dossiers et Livrables filtrent
+indépendamment les entrées ; ils sont tous deux actifs par défaut. Leur état
+est visible et annoncé aux technologies d’assistance, avec une infobulle.
+Si les filtres masquent toutes les entrées, un message invite à les réactiver.
+Les filtres concernent uniquement l’affichage dans la vue courante de l’agent :
+ils ne modifient ni les documents, ni le stockage, ni les droits.
+
 ## Fichiers, étiquettes et versions
 
 L’interface affiche une ligne par fichier. Seuls les documents des livrables

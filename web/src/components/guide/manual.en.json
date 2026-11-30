@@ -1343,7 +1343,8 @@
             "title": "One inventory",
             "paragraphs": [
               "Documents combines folders and deliverables regardless of storage. Labels organize files without nested folders. Deliverables add a goal, review and task links. Dependency and cache trees in existing folders are not listed as documents. A folder that exceeds limits or cannot be read is reported individually; other entries remain accessible and no files are deleted. References automatically sent to the agent are summarized; the displayed inventory and publication catalog remain complete.",
-              "Folder files show neither a version number nor a history button; these controls are reserved for deliverable documents."
+              "Folder files show neither a version number nor a history button; these controls are reserved for deliverable documents.",
+              "List and Labels buttons highlight the active mode with a colored background and border. Folder and Deliverable icons independently filter displayed entries; both are enabled by default. These filters only affect the current view and do not change files."
             ]
           },
           {
