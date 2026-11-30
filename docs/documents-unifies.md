@@ -27,7 +27,9 @@ indisponible ; ses fichiers ne sont pas récupérés depuis un autre agent.
 
 ## Fichiers, étiquettes et versions
 
-L’interface affiche une ligne par document et son numéro de version. Les fichiers
+L’interface affiche une ligne par fichier. Seuls les documents des livrables
+affichent un numéro de version et un accès à l’historique ; les fichiers des
+dossiers n’affichent ni badge de version ni bouton d’historique. Les fichiers
 courants sont à plat sous `documents-projet/<identifiant-entrée>/`. Les étiquettes
 figurent dans `.mergeron-documents.json` et remplacent les sous-dossiers dans cette
 vue. Les versions retenues par les écritures Mergeron sont des fichiers distincts
