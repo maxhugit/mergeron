@@ -1,5 +1,17 @@
 [
   {
+    "tag": "v0.8.15",
+    "date": "2026-11-30",
+    "highlights": {
+      "fr": [
+        "Les fichiers des dossiers n’affichent plus de badge V1 ni de bouton d’historique. Les numéros de version et l’historique restent disponibles pour les documents des livrables."
+      ],
+      "en": [
+        "Folder files no longer show a V1 badge or a history button. Version numbers and history remain available for deliverable documents."
+      ]
+    }
+  },
+  {
     "tag": "v0.8.14",
     "date": "2026-11-29",
     "highlights": {

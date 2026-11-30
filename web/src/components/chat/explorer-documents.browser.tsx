@@ -150,6 +150,11 @@ for (const width of [1280, 390, 320])
     expect(
       screen.getByText('Vérifier les pièces avant publication.'),
     ).toBeVisible();
+    // Folder files have neither a version badge nor document history.
+    expect(screen.getAllByText('V1')).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: /Historique/ })).toHaveLength(
+      1,
+    );
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
       window.innerWidth,
     );

@@ -161,26 +161,30 @@ export function ExplorerDocuments({
       >
         {file.name}
       </button>
-      <span className="shrink-0 text-muted-foreground">
-        V{file.currentVersionNumber ?? 1}
-      </span>
+      {entry.kind === 'deliverable' && (
+        <span className="shrink-0 text-muted-foreground">
+          V{file.currentVersionNumber ?? 1}
+        </span>
+      )}
       {!file.sha256 && <span role="status">{t('documentsMissing')}</span>}
-      <FileHistory
-        project={project.id}
-        agent={agentThreadId!}
-        entry={entry}
-        file={file}
-        writable={Boolean(writable && entry.writable)}
-        restore={(content) =>
-          save({
-            action: 'write',
-            entryId: entry.id,
-            fileName: file.name,
-            content,
-            expectedHash: file.sha256,
-          })
-        }
-      />
+      {entry.kind === 'deliverable' && (
+        <FileHistory
+          project={project.id}
+          agent={agentThreadId!}
+          entry={entry}
+          file={file}
+          writable={Boolean(writable && entry.writable)}
+          restore={(content) =>
+            save({
+              action: 'write',
+              entryId: entry.id,
+              fileName: file.name,
+              content,
+              expectedHash: file.sha256,
+            })
+          }
+        />
+      )}
       {writable && entry.writable && (
         <DocumentEdit
           key={`${entry.id}:${file.name}`}
